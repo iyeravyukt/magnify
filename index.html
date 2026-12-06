@@ -21,7 +21,7 @@ img{max-width:100%}
 html,body{height:100%;margin:0}
 body{background:var(--wood2);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
 button{font:inherit;cursor:pointer}
-#desk{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#5a3822 0%,var(--wood) 45%,var(--wood2) 100%);transition:transform 1.1s cubic-bezier(.6,0,.3,1),opacity .5s;transform-origin:50% 50%}
+#desk{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#5a3822 0%,var(--wood) 45%,var(--wood2) 100%);transition:transform 1.9s cubic-bezier(.45,0,.2,1),opacity 1.2s ease-in .6s;transform-origin:50% 50%}
 #desk::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(92deg,rgba(0,0,0,.08) 0 2px,transparent 2px 23px),repeating-linear-gradient(88deg,rgba(255,220,170,.035) 0 1px,transparent 1px 57px);pointer-events:none}
 #lamp{position:absolute;inset:0;background:radial-gradient(circle at 50% 28%,rgba(255,214,150,.22),transparent 55%);animation:flick 7s infinite;pointer-events:none}
 @keyframes flick{0%,100%{opacity:1}48%{opacity:1}50%{opacity:.82}52%{opacity:1}80%{opacity:.94}}
@@ -73,8 +73,8 @@ button{font:inherit;cursor:pointer}
 .mi.lock{opacity:.5}
 #game{position:fixed;inset:0;z-index:8;overflow:auto;background:var(--paper);display:none}
 #game.show{display:block}
-.leaf{position:fixed;inset:0;z-index:9;background:var(--paper);overflow:hidden;transform-origin:0 50%;transform:perspective(1800px) rotateY(0);transition:transform .9s cubic-bezier(.55,.05,.35,1),opacity .25s ease-in .65s;box-shadow:8px 0 30px rgba(0,0,0,.35)}
-.leaf::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 40%,rgba(0,0,0,.25));opacity:0;transition:opacity .9s}
+.leaf{position:fixed;inset:0;z-index:9;background:var(--paper);overflow:hidden;transform-origin:0 50%;transform:perspective(1800px) rotateY(0);transition:transform 1.15s cubic-bezier(.55,.05,.35,1),opacity .25s ease-in .85s;box-shadow:8px 0 30px rgba(0,0,0,.35)}
+.leaf::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 40%,rgba(0,0,0,.25));opacity:0;transition:opacity 1.15s}
 .leaf.go{transform:perspective(1800px) rotateY(-115deg);opacity:0}
 .leaf.go::after{opacity:1}
 .front h1{font:900 clamp(34px,9vw,52px)/1.02 "Playfair Display",serif;margin:8px 0 0;letter-spacing:-.02em}
@@ -82,7 +82,7 @@ button{font:inherit;cursor:pointer}
 .front .fcols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;height:240px}
 .front .fcols i{background:repeating-linear-gradient(var(--line) 0 3px,transparent 3px 10px)}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
-.page{width:min(560px,100%);margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(4vw,16px) 28px;display:grid;gap:12px}
+.page{background:var(--paper);min-height:100%;width:min(560px,100%);margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(4vw,16px) 28px;display:grid;gap:12px}
 .mast{display:flex;justify-content:space-between;align-items:end;border-bottom:3px double var(--ink);padding-bottom:6px;gap:8px}
 .mast b{font:900 clamp(24px,7vw,34px)/1 "Playfair Display",serif}
 .mast span{font:400 12px "Special Elite","Courier Prime",monospace;color:var(--muted);text-align:right;white-space:nowrap;margin-left:auto}
@@ -107,7 +107,7 @@ button{font:inherit;cursor:pointer}
 #guess{font:400 16px "Special Elite","Courier Prime",monospace;padding:12px;border:2px solid var(--ink);border-radius:3px;background:#fff;color:var(--ink);width:100%}
 .btn{border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:3px;padding:10px 16px;font:700 15px Inter;white-space:nowrap}
 .btn.ghost{background:none;color:var(--ink)}
-#ac{position:absolute;left:0;right:0;bottom:100%;margin-bottom:4px;background:#fff;border:2px solid var(--ink);border-radius:3px;list-style:none;padding:0;margin-top:0;max-height:210px;overflow:auto;z-index:4}
+#ac{position:absolute;left:0;right:0;top:100%;background:#fff;border:2px solid var(--ink);border-radius:3px;list-style:none;padding:0;margin-top:4px;max-height:220px;overflow:auto;z-index:4}
 #ac li{padding:10px 12px;font:400 15px "Special Elite","Courier Prime",monospace;border-bottom:1px solid var(--paper2);cursor:pointer}
 #ac li.on,#ac li:hover{background:var(--paper2)}
 .row{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
@@ -204,6 +204,20 @@ body.panic #guess{border-color:var(--red)}
 .foot{font:400 11px "Special Elite",monospace;color:var(--muted);text-align:center;line-height:1.8}
 .ad2{height:250px;max-width:300px;width:100%;justify-self:center;display:grid;place-items:center}
 @media(max-width:600px){#fad{display:none}}
+
+#game{background:rgba(24,14,8,.78)}
+.lk{position:absolute;left:8px;top:8px;z-index:2;background:rgba(29,26,22,.82);color:var(--paper);font:400 12px "Special Elite",monospace;padding:3px 8px;border-radius:2px}
+.nextbar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.28)}
+#tries{min-height:26px}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.clues{display:grid;gap:6px}.clues div{font:400 14px "Special Elite",monospace;background:#fbf6e8;border:1px dashed var(--brass);padding:6px 10px;border-radius:3px;animation:fadein .4s}
+.paper.lift{box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 0 3px rgba(201,162,74,.8);scale:1.06;transition:scale .6s,box-shadow .6s}
+.front .open{justify-self:start;font:400 20px "Special Elite",monospace;padding:14px 22px;background:var(--ink);color:var(--paper);border:0;border-radius:3px;animation:bob 2.4s ease-in-out infinite}
+.howto ol{margin:0;padding-left:20px;display:grid;gap:10px}.howto li{font:400 15px/1.45 Inter}
+.homelock{font:400 13px "Special Elite",monospace;color:#f0e4d2}
+@media(min-width:900px){.page{width:min(1080px,94vw);margin:28px auto;min-height:0;box-shadow:0 24px 70px rgba(0,0,0,.55);border-radius:2px;padding:24px 32px 32px}.page.narrow{width:min(660px,94vw)}.cgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:start}.cgrid #frame{max-width:min(100%,64vh)}.rcol{position:sticky;top:20px}.leaf .page{box-shadow:none}}
+.lcol,.rcol{display:grid;gap:12px}
+@media(max-width:600px){.pp{right:-26%!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -263,16 +277,16 @@ P('left:-7%;top:24%;width:clamp(140px,20vw,280px);rotate:9deg','0 0 300 380',`<r
 /* teacup and saucer */
 P('left:40%;top:-2%;width:clamp(100px,12vw,180px)','0 0 200 200',`<g id="steam"><path d="M84 60c-8-10 8-18 0-30"/><path d="M100 60c-8-10 8-18 0-30"/><path d="M116 60c-8-10 8-18 0-30"/></g><ellipse cx="106" cy="112" rx="88" ry="84" fill="#1a0e06" opacity=".4"/><circle cx="100" cy="106" r="84" fill="#ece6da"/><circle cx="100" cy="106" r="76" fill="none" stroke="#c9a24a" stroke-width="3"/><circle cx="100" cy="106" r="54" fill="#f7f3ea"/><path d="M150 96q30 2 30 22t-30 16" fill="none" stroke="#f7f3ea" stroke-width="12"/><circle cx="100" cy="106" r="54" fill="none" stroke="#c9a24a" stroke-width="3"/><circle cx="100" cy="106" r="44" fill="#2b160a"/><ellipse cx="86" cy="92" rx="14" ry="8" fill="#6b3f22" opacity=".6"/><path d="M58 150q10 8 22 4M130 66q8 2 14 10" stroke="#7d8a99" stroke-width="2" fill="none"/>`)+
 /* rotary phone */
-P('right:-5%;top:-5%;width:clamp(170px,24vw,330px);rotate:-10deg','0 0 320 260',`<path d="M210 210q40 30 80 0t60 10" stroke="#111" stroke-width="3" fill="none"/><rect x="24" y="66" width="230" height="180" rx="40" fill="#1a0e06" opacity=".45"/><rect x="14" y="52" width="230" height="180" rx="40" fill="#2d3036"/><rect x="26" y="64" width="206" height="156" rx="32" fill="#363a41"/><rect x="0" y="6" width="258" height="56" rx="28" fill="#3d424a"/><ellipse cx="34" cy="34" rx="34" ry="30" fill="#2a2d33"/><ellipse cx="224" cy="34" rx="34" ry="30" fill="#2a2d33"/><path d="M30 18q100-14 200 0" stroke="#fff" stroke-opacity=".12" stroke-width="6" fill="none"/><g transform="translate(49 72)"><circle cx="80" cy="80" r="52" fill="#c9a24a"/><circle cx="80" cy="80" r="52" fill="none" stroke="#8a6c2a" stroke-width="3"/>${dial}<circle cx="80" cy="80" r="16" fill="#efe6d2"/></g>`)+
+P('right:70px;top:-6%;width:clamp(170px,24vw,330px);rotate:-10deg','0 0 320 260',`<path d="M210 210q40 30 80 0t60 10" stroke="#111" stroke-width="3" fill="none"/><rect x="24" y="66" width="230" height="180" rx="40" fill="#1a0e06" opacity=".45"/><rect x="14" y="52" width="230" height="180" rx="40" fill="#2d3036"/><rect x="26" y="64" width="206" height="156" rx="32" fill="#363a41"/><rect x="0" y="6" width="258" height="56" rx="28" fill="#3d424a"/><ellipse cx="34" cy="34" rx="34" ry="30" fill="#2a2d33"/><ellipse cx="224" cy="34" rx="34" ry="30" fill="#2a2d33"/><path d="M30 18q100-14 200 0" stroke="#fff" stroke-opacity=".12" stroke-width="6" fill="none"/><g transform="translate(49 72)"><circle cx="80" cy="80" r="52" fill="#c9a24a"/><circle cx="80" cy="80" r="52" fill="none" stroke="#8a6c2a" stroke-width="3"/>${dial}<circle cx="80" cy="80" r="16" fill="#efe6d2"/></g>`,'pp')+
 /* wax-sealed envelope */
 P('left:31%;bottom:3%;width:clamp(170px,26vw,350px);rotate:-4deg','0 0 340 180',`<rect x="8" y="10" width="332" height="170" fill="#1a0e06" opacity=".4"/><rect width="332" height="170" fill="#f1ece1"/><path d="M0 0l166 96L332 0" fill="#e6e0d2" stroke="#cfc7b6" stroke-width="2"/><circle cx="166" cy="94" r="22" fill="#b8322a"/><circle cx="166" cy="94" r="14" fill="none" stroke="#8e231d" stroke-width="3"/><path d="M158 94h16M166 86v16" stroke="#8e231d" stroke-width="3"/><g stroke="#6b5a49" stroke-width="2" fill="none">${scrib(200,128,110,3,14)}</g>`)+
 /* pipe */
-P('left:2%;bottom:4%;width:clamp(110px,14vw,200px);rotate:-18deg','0 0 220 110',`<ellipse cx="60" cy="62" rx="44" ry="40" fill="#1a0e06" opacity=".45"/><path d="M90 58q60-4 126-30" stroke="#1f1712" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M96 57l14-1" stroke="#c7cdd3" stroke-width="13"/><circle cx="54" cy="56" r="40" fill="#6a3a1c"/><circle cx="54" cy="56" r="40" fill="url(#burl)"/><circle cx="54" cy="56" r="26" fill="#2a170c"/><circle cx="54" cy="56" r="18" fill="#140b05"/><defs><pattern id="burl" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2" fill="#4a2410"/><circle cx="10" cy="9" r="1.5" fill="#83502a"/></pattern></defs>`)+
+P('left:3%;bottom:15%;width:clamp(110px,14vw,200px);rotate:-18deg','0 0 220 110',`<ellipse cx="60" cy="62" rx="44" ry="40" fill="#1a0e06" opacity=".45"/><path d="M90 58q60-4 126-30" stroke="#1f1712" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M96 57l14-1" stroke="#c7cdd3" stroke-width="13"/><circle cx="54" cy="56" r="40" fill="#6a3a1c"/><circle cx="54" cy="56" r="40" fill="url(#burl)"/><circle cx="54" cy="56" r="26" fill="#2a170c"/><circle cx="54" cy="56" r="18" fill="#140b05"/><defs><pattern id="burl" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2" fill="#4a2410"/><circle cx="10" cy="9" r="1.5" fill="#83502a"/></pattern></defs>`)+
 /* spiral notepad + fountain pen */
 P('right:1%;top:47%;width:clamp(130px,17vw,240px);rotate:11deg','0 0 220 300',`<defs><pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#cfd6dc" stroke-width="1"/></pattern></defs><rect x="8" y="12" width="210" height="288" fill="#1a0e06" opacity=".4"/><rect width="210" height="288" fill="#fbfaf5"/><rect width="210" height="288" fill="url(#grid)"/>${[...Array(9)].map((_,i)=>`<rect x="${18+i*21}" y="-8" width="7" height="22" rx="3.5" fill="none" stroke="#555" stroke-width="3"/>`).join('')}<g stroke="#26313d" stroke-width="2" fill="none">${scrib(18,48,170,11,20)}</g><circle cx="60" cy="190" rx="20" r="16" fill="none" stroke="#26313d" stroke-width="2"/>`,'pn')+
 P('right:4%;top:54%;width:clamp(110px,15vw,210px);rotate:-50deg','0 0 220 30',`<rect x="8" y="10" width="200" height="16" rx="8" fill="#1a0e06" opacity=".4"/><rect x="40" y="4" width="160" height="16" rx="8" fill="#16181b"/><rect x="60" y="4" width="6" height="16" fill="#c9a24a"/><rect x="150" y="4" width="4" height="16" fill="#c9a24a"/><path d="M40 6L4 12l36 6z" fill="#c9a24a"/><path d="M8 12h22" stroke="#6b5222" stroke-width="1.5"/><rect x="186" y="1" width="6" height="22" rx="2" fill="#c9a24a"/>`,'pn')+
 /* paperclips */
-P('left:58%;bottom:30%;width:clamp(26px,3vw,40px);rotate:30deg','0 0 30 70','<path d="M10 60V12a8 8 0 0 1 16 0v46a12 12 0 0 1-24 0V18" fill="none" stroke="#b8bec4" stroke-width="3"/>')+
+P('left:74%;bottom:5%;width:clamp(26px,3vw,40px);rotate:30deg','0 0 30 70','<path d="M10 60V12a8 8 0 0 1 16 0v46a12 12 0 0 1-24 0V18" fill="none" stroke="#b8bec4" stroke-width="3"/>')+
 P('left:24%;top:16%;width:clamp(24px,2.6vw,36px);rotate:-60deg','0 0 30 70','<path d="M10 60V12a8 8 0 0 1 16 0v46a12 12 0 0 1-24 0V18" fill="none" stroke="#b8bec4" stroke-width="3"/>')
 );
 for(let i=0;i<14;i++){const m=document.createElement('i');m.className='mote';m.style.cssText=`left:${Math.random()*100}%;top:${30+Math.random()*70}%;animation-duration:${8+Math.random()*10}s;animation-delay:${-Math.random()*10}s`;desk.appendChild(m)}
@@ -302,11 +316,12 @@ const stitch=()=>{let a='',b='';for(let i=0;i<13;i++){const t=i/12;const y=110+t
 
 /* ---------- today's cases ---------- */
 const CAT={
-Landmarks:['Eiffel Tower','Statue of Liberty','Big Ben','Taj Mahal','Colosseum','Leaning Tower of Pisa','Tokyo Tower','Space Needle','Golden Gate Bridge','CN Tower','Burj Khalifa','Empire State Building','Sydney Opera House','Arc de Triomphe','Christ the Redeemer','Great Wall of China','Blackpool Tower','Washington Monument'],
-'Household Objects':['Toaster','Microwave','Kettle','Blender','Alarm Clock','Desk Lamp','Radio','Iron','Hair Dryer','Coffee Maker','Waffle Iron','Vacuum Cleaner','Bread Box','Mixer','Slow Cooker','Air Fryer','Space Heater','Rice Cooker'],
-'Sports Balls':['Baseball','Softball','Tennis Ball','Golf Ball','Cricket Ball','Basketball','Soccer Ball','Volleyball','American Football','Bowling Ball','Rugby Ball','Pickleball','Lacrosse Ball','Ping Pong Ball','Dodgeball','Water Polo Ball']};
-const ALIAS={'tour eiffel':'Eiffel Tower','eiffel':'Eiffel Tower','pop up toaster':'Toaster','pop-up toaster':'Toaster','hardball':'Baseball','base ball':'Baseball','football':'American Football','table tennis ball':'Ping Pong Ball','big ben clock tower':'Big Ben','elizabeth tower':'Big Ben'};
-const CASES=[{cat:'Landmarks',a:'Eiffel Tower',art:'eiffel',f:[54,34]},{cat:'Household Objects',a:'Toaster',art:'toaster',f:[70,64]},{cat:'Sports Balls',a:'Baseball',art:'baseball',f:[33,50]}];
+Landmarks:['Eiffel Tower','Statue of Liberty','Big Ben','Taj Mahal','Colosseum','Leaning Tower of Pisa','Tokyo Tower','Tokyo Skytree','Space Needle','Golden Gate Bridge','Brooklyn Bridge','Tower Bridge','Sydney Harbour Bridge','CN Tower','Burj Khalifa','Burj Al Arab','Empire State Building','Chrysler Building','One World Trade Center','Willis Tower','Petronas Towers','Taipei 101','Shanghai Tower','Oriental Pearl Tower','Berlin TV Tower','Sydney Opera House','Arc de Triomphe','Brandenburg Gate','Christ the Redeemer','Great Wall of China','Blackpool Tower','Washington Monument','Lincoln Memorial','Mount Rushmore','Gateway Arch','Hollywood Sign','Stonehenge','Pyramids of Giza','Great Sphinx','Machu Picchu','Chichen Itza','Petra','Angkor Wat','Parthenon','Notre-Dame de Paris','Sagrada Familia','St. Basil’s Cathedral','Neuschwanstein Castle','Kremlin','Forbidden City','Louvre Pyramid','Atomium','Space Needle','Seattle Great Wheel','London Eye','Leaning Tower of Pisa','Trevi Fountain','Mount Fuji','Matterhorn','Hagia Sophia','Kinkaku-ji','Marina Bay Sands','Burj Khalifa','Dubai Frame','Golden Temple','Milan Cathedral','Tower of London','Westminster Abbey','Buckingham Palace','Alamo','White House','Capitol Building','Las Vegas Sign','Statue of Unity','Moai','Uluru'],
+'Household Objects':['Toaster','Toaster Oven','Microwave','Kettle','Electric Kettle','Blender','Food Processor','Stand Mixer','Hand Mixer','Alarm Clock','Wall Clock','Desk Lamp','Floor Lamp','Radio','Iron','Ironing Board','Hair Dryer','Hair Straightener','Coffee Maker','Espresso Machine','French Press','Waffle Iron','Sandwich Press','Vacuum Cleaner','Robot Vacuum','Bread Box','Slow Cooker','Pressure Cooker','Air Fryer','Rice Cooker','Space Heater','Desk Fan','Ceiling Fan','Humidifier','Television','Remote Control','Telephone','Doorbell','Smoke Detector','Thermostat','Light Bulb','Light Switch','Power Strip','Extension Cord','Washing Machine','Dryer','Dishwasher','Refrigerator','Freezer','Oven','Stovetop','Range Hood','Can Opener','Corkscrew','Cheese Grater','Colander','Frying Pan','Saucepan','Teapot','Measuring Cup','Rolling Pin','Whisk','Spatula','Ladle','Tongs','Scissors','Stapler','Tape Dispenser','Pencil Sharpener','Calculator','Mirror','Hairbrush','Toothbrush','Bathroom Scale','Faucet','Shower Head','Mop','Broom','Dustpan','Laundry Basket','Clothes Hanger','Umbrella','Padlock','Key','Flashlight','Candle'],
+'Sports Balls':['Baseball','Softball','Tennis Ball','Golf Ball','Cricket Ball','Basketball','Soccer Ball','Volleyball','Beach Volleyball','American Football','Rugby Ball','Australian Rules Football','Gaelic Football','Bowling Ball','Candlepin Bowling Ball','Pickleball','Lacrosse Ball','Ping Pong Ball','Dodgeball','Kickball','Water Polo Ball','Handball','Netball','Squash Ball','Racquetball','Badminton Shuttlecock','Field Hockey Ball','Hockey Puck','Billiard Ball','Cue Ball','Eight Ball','Snooker Ball','Croquet Ball','Bocce Ball','Petanque Ball','Medicine Ball','Exercise Ball','Wiffle Ball','Tetherball','Polo Ball','Hurling Sliotar','Jai Alai Ball','Sepak Takraw Ball','Futsal Ball','Volleyball (Indoor)','Four Square Ball','Hacky Sack','Golf Practice Ball','Foam Football','Rubber Playground Ball','Cornhole Bag','Frisbee','Lawn Bowls Ball','Skee-Ball','Pétanque Jack','Ten-pin Bowling Ball','Duckpin Bowling Ball','Paddle Tennis Ball','Padel Ball','Stress Ball']};
+const ALIAS={'tour eiffel':'Eiffel Tower','eiffel':'Eiffel Tower','pop up toaster':'Toaster','popup toaster':'Toaster','hardball':'Baseball','base ball':'Baseball','football':'American Football','table tennis ball':'Ping Pong Ball','elizabeth tower':'Big Ben','soccerball':'Soccer Ball','basket ball':'Basketball','microwave oven':'Microwave','fridge':'Refrigerator'};
+Object.keys(CAT).forEach(k=>CAT[k]=[...new Set(CAT[k])].sort((a,b)=>a.localeCompare(b)));
+const CASES=[{cat:'Landmarks',a:'Eiffel Tower',art:'eiffel',f:[73,80],clues:['It stands in Europe.','It’s built from wrought iron.']},{cat:'Household Objects',a:'Toaster',art:'toaster',f:[37,28],clues:['You’d find it in the kitchen.','It makes breakfast crunchy.']},{cat:'Sports Balls',a:'Baseball',art:'baseball',f:[33,50],clues:['It’s used in a bat-and-ball game.','You’d catch it with a glove.']}];
 const ZOOM=[7,4.6,3.1,2.1,1.45,1];
 const RANKS=['Mastermind','Sleuth','Detective','Investigator','Rookie','Bystander'];
 const day0=Date.UTC(2026,11,6),now=new Date(),caseNo=Math.max(1,Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-day0)/864e5)+1);
@@ -316,17 +331,23 @@ let st={i:0,res:[]},cur=null;
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
 
 /* ---------- transitions ---------- */
-const rustle=()=>{if(!soundOn)return;try{ac=ac||new AudioContext();const n=ac.sampleRate*.35,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2)*.25;const src=ac.createBufferSource(),f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=1800;src.buffer=b;src.connect(f).connect(ac.destination);src.start()}catch(e){}};
-const flip=(html,render)=>{const leaf=document.createElement('div');leaf.className='leaf';leaf.innerHTML=`<div class="page">${html}</div>`;document.body.appendChild(leaf);render();$('#game').scrollTop=0;rustle();requestAnimationFrame(()=>requestAnimationFrame(()=>leaf.classList.add('go')));setTimeout(()=>leaf.remove(),reduce?0:950)};
-const cover=()=>`<div class="front" style="display:grid;gap:14px"><div class="mast"><b>The Magnify Gazette</b><span>Case #${caseNo}<br>${now.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</span></div><h1>Three cases land on the desk</h1><div class="hint">A landmark, a household object and a sports ball. Turn the page to begin.</div><div class="fph"></div><div class="fcols"><i></i><i></i><i></i></div></div>`;
-const diveInto=(cb)=>{const ps=[...desk.querySelectorAll('.paper')];const p=ps[2];const r=p.getBoundingClientRect();
- desk.style.transformOrigin=`${r.left+r.width/2}px ${r.top+r.height/2}px`;$('#home').style.opacity=0;$('#home').style.pointerEvents='none';beep(320,.25,'sine',.05);
- requestAnimationFrame(()=>{desk.style.transform='scale(6)';desk.style.opacity=.2});setTimeout(()=>{cb();desk.style.transition='none';desk.style.transform='';desk.style.opacity=1;requestAnimationFrame(()=>desk.style.transition='')},reduce?0:950)};
-const backToDesk=()=>{$('#game').classList.remove('show');$('#home').style.opacity=1;$('#home').style.pointerEvents=''};
+const noise=(dur,type,freq,vol)=>{if(!soundOn)return;try{ac=ac||new AudioContext();const n=Math.floor(ac.sampleRate*dur),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2)*vol;const src=ac.createBufferSource(),f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;src.buffer=b;src.connect(f).connect(ac.destination);src.start()}catch(e){}};
+const rustle=()=>{noise(.45,'highpass',1800,.25);setTimeout(()=>noise(.25,'highpass',2600,.15),180)};
+const keyTick=()=>noise(.03,'highpass',3200,.5);
+const flip=(html,render)=>{const leaf=document.createElement('div');leaf.className='leaf';leaf.innerHTML=`<div class="page">${html}</div>`;document.body.appendChild(leaf);render();$('#game').scrollTop=0;rustle();requestAnimationFrame(()=>requestAnimationFrame(()=>leaf.classList.add('go')));setTimeout(()=>leaf.remove(),reduce?0:1250)};
+const cover=()=>`<div class="front" style="display:grid;gap:16px"><div class="mast"><b>The Magnify Gazette</b><span>Case #${caseNo}<br>${now.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</span></div><h1>Three cases land on the desk</h1><div class="hint" style="font-size:15px">Today’s files: a famous landmark, something from around the house, and a ball you’ve probably thrown.</div><div class="hint">Each photo starts as an extreme close-up. Every wrong guess zooms out. Fewer looks, higher rank.</div><button class="open" id="open">Open the paper →</button><div class="fph"></div><div class="fcols"><i></i><i></i><i></i></div></div>`;
+const diveInto=(cb)=>{const ps=[...desk.querySelectorAll('.paper')];const p=ps[2];
+ $('#home').style.opacity=0;$('#home').style.pointerEvents='none';$('#pet').hidden=true;const f=$('#fad');if(f)f.hidden=true;
+ if(reduce){cb();return}
+ setTimeout(()=>{p.classList.add('lift');beep(330,.2,'sine',.04)},350);
+ setTimeout(()=>{const r=p.getBoundingClientRect();desk.style.transformOrigin=`${r.left+r.width/2}px ${r.top+r.height/2}px`;beep(262,.5,'sine',.04);desk.style.transform='scale(5)';desk.style.opacity=.15},1050);
+ setTimeout(()=>{cb();p.classList.remove('lift');desk.style.transition='none';desk.style.transform='';desk.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>desk.style.transition=''))},3000)};
+const backToDesk=()=>{document.body.classList.remove('panic');$('#game').classList.remove('show');$('#home').style.opacity=1;$('#home').style.pointerEvents='';homeState()};
 
 /* ---------- ranks, facts, sample crowd data ---------- */
-const RK=[{c:'#b8892a',q:'You barely needed the glass.'},{c:'#2f7d4f',q:'Sharp eyes. Very sharp.'},{c:'#2c5d8a',q:'Solid police work.'},{c:'#7a4fa0',q:'Got there with good legwork.'},{c:'#b8632a',q:'Every great detective starts somewhere.'},{c:'#6b645a',q:'You saw it… eventually.'}];
+const RK=[{c:'#94690f',q:'You barely needed the glass.'},{c:'#2f7d4f',q:'Sharp eyes. Very sharp.'},{c:'#2c5d8a',q:'Solid police work.'},{c:'#7a4fa0',q:'Got there with good legwork.'},{c:'#b8632a',q:'Every great detective starts somewhere.'},{c:'#6b645a',q:'You saw it… eventually.'}];
 const PTS=[100,80,60,40,25,10];
+const BQ=['Woof! Not even a sniff needed.','Nose of a bloodhound, that one.','By the book. Nice.','We got there. Good legwork.','Slow and steady, partner.','Phew. Just in time.'];
 const FACT={eiffel:'Built for the 1889 World’s Fair, it was only meant to stand for 20 years.',toaster:'The automatic pop-up toaster was patented in 1921 by Charles Strite.',baseball:'An official baseball has 108 double stitches, all sewn by hand.'};
 const DIST={eiffel:[4,11,23,27,18,10,7],toaster:[2,6,14,25,26,17,10],baseball:[9,21,28,20,12,6,4]};
 const CROWD=48213;
@@ -337,68 +358,84 @@ const total=()=>st.res.reduce((a,r)=>a+(r.k<0?0:PTS[r.k]),0);
 const fmt=n=>n.toLocaleString();
 const DOG=`<svg viewBox="0 0 120 110" aria-hidden="true"><g class="tail"><path d="M92 78q22-6 20-30" stroke="#9b5a2e" stroke-width="8" fill="none" stroke-linecap="round"/></g><ellipse cx="72" cy="80" rx="28" ry="24" fill="#a8643a"/><rect x="52" y="84" width="10" height="22" rx="5" fill="#8a4f2b"/><rect x="76" y="88" width="10" height="18" rx="5" fill="#8a4f2b"/><circle cx="46" cy="52" r="24" fill="#b06d42"/><ellipse cx="25" cy="60" rx="16" ry="11" fill="#c98a5e"/><circle cx="12" cy="57" r="5" fill="#1d1a16"/><circle cx="42" cy="46" r="3.5" fill="#1d1a16"/><circle cx="43" cy="45" r="1" fill="#fff"/><path d="M58 38q14 10 8 38q-10 4-14-6q4-18 6-32z" fill="#6e3c1f"/><path d="M22 34q22-26 50-4l-4 6q-22-12-42 4z" fill="#7a5b3a"/><path d="M26 33q20-16 42-2" stroke="#4e3a28" stroke-width="2" stroke-dasharray="3 3" fill="none"/><path d="M40 16q4-6 10 0l-2 6h-6z" fill="#6a4e32"/></svg>`;
 const say=(t)=>{const b=$('#bub');if(b){b.style.opacity=0;setTimeout(()=>{b.textContent=t;b.style.opacity=1},150)}};
-const thud=()=>{beep(90,.25,'sine',.12);setTimeout(()=>beep(60,.2,'sine',.08),40)};
+const thud=()=>{beep(85,.3,'sine',.14);setTimeout(()=>beep(55,.25,'sine',.1),40);try{noise(.12,'lowpass',500,.9)}catch(e){}};
 
 /* ---------- case screen ---------- */
+const saveDay=(i,done)=>store.set('day',{no:caseNo,i,res:st.res,done:!!done});
 const looksBar=()=>cur.marks.map((m,i)=>`<i class="${m||(i===cur.step&&!cur.done?'cur':'')}"></i>`).join('');
 const hud=()=>`<span class="sq">${[0,1,2].map(i=>{const r=st.res[i];return `<i class="${i===st.i&&!r?'cur':''}" style="${r?'background:'+rc(r.k)+';border-color:'+rc(r.k):''}"></i>`}).join('')}</span><span>Case ${Math.min(st.i+1,3)} of 3</span><span class="pts">Points<b id="pts">${total()}</b></span>`;
 const LENS=`<svg id="sweep" viewBox="0 0 120 150"><rect x="52" y="98" width="16" height="50" rx="6" fill="#4a2c1a" transform="rotate(-28 60 100)"/><circle cx="56" cy="56" r="46" fill="rgba(255,255,255,.18)"/><circle cx="56" cy="56" r="46" fill="none" stroke="#c9a24a" stroke-width="9"/></svg>`;
-const renderCase=()=>{const c=CASES[st.i];cur={step:0,marks:Array(6).fill(''),tries:[],done:false,ready:false};document.body.classList.remove('panic');
+const countUp=(from,to)=>{const e=$('#pts');if(!e)return;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/700);e.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+const renderCase=()=>{const c=CASES[st.i];cur={step:0,marks:Array(6).fill(''),tries:[],done:false,ready:false};document.body.classList.remove('panic');saveDay(st.i);
+ $('#page').className='page';
  $('#page').innerHTML=`<div class="mast"><b>The Magnify Gazette</b><span>No. ${caseNo}<br>Case ${st.i+1} of 3</span><button class="x" id="close" aria-label="Back to desk">✕</button></div>
  <div class="hud" id="hud">${hud()}</div>
+ <div class="cgrid"><div class="lcol">
  <div class="cat"><span>Category</span><em>${c.cat}</em></div>
- <div id="frame"><div id="art" class="blur" style="transform-origin:${c.f[0]}% ${c.f[1]}%">${ART[c.art]}</div><div class="ruler">${'<i></i>'.repeat(6)}<b id="rmark" style="top:0%">×7</b></div>${LENS}<div class="cdp" id="cdp">opening the file · first look in <b>3</b></div><div id="stamp"></div></div>
+ <div id="frame"><div id="art" class="blur" style="transform-origin:${c.f[0]}% ${c.f[1]}%">${ART[c.art]}</div><span class="lk" id="lk">Look 1 of 6</span>${LENS}<div class="cdp" id="cdp">opening the file…</div><div id="stamp"></div></div>
  <div class="looks"><span>Look</span><span id="looks">${looksBar()}</span><span id="lookN">1/6</span></div>
- <div class="pal"><span class="dm">${DOG}</span><span class="bub" id="bub">Biscuit is sniffing the evidence…</span></div>
+ </div><div class="rcol">
+ <div class="pal"><span class="dm">${DOG}</span><span class="bub" id="bub" aria-live="polite">Biscuit is sniffing the evidence…</span></div>
+ <div class="clues" id="clues"></div>
  <div id="tries"></div>
- <form class="gform" id="gf" autocomplete="off"><ul id="ac" hidden></ul><input id="guess" disabled placeholder="Name the ${c.cat==='Landmarks'?'landmark':c.cat==='Sports Balls'?'ball':'object'}…" aria-label="Your guess"><button class="btn">Guess</button></form>
- <div class="row" id="skiprow"><span class="hint">Pick from the list. Each wrong guess or skip zooms out.</span><button class="btn ghost" id="skip" type="button">Zoom out ↘</button></div>
- <div id="msg"></div><div id="after" style="display:grid;gap:10px"></div>
+ <form class="gform" id="gf" autocomplete="off"><input id="guess" disabled placeholder="Name the ${c.cat==='Landmarks'?'landmark':c.cat==='Sports Balls'?'ball':'object'}…" aria-label="Your guess" aria-autocomplete="list"><button class="btn">Guess</button><ul id="ac" hidden role="listbox"></ul></form>
+ <div class="row" id="skiprow"><span class="hint">Type, then pick from the list. Each wrong guess or skip zooms out.</span><button class="btn ghost" id="skip" type="button">Zoom out ↘</button></div>
+ <div id="msg" role="status"></div><div id="after" style="display:grid;gap:10px"></div>
+ </div></div>
  <div class="adslot">Ad space (placeholder)</div>`;
  $('#art').style.transform=`scale(${ZOOM[0]})`;
- $('#close').onclick=()=>{document.body.classList.remove('panic');backToDesk()};$('#skip').onclick=()=>{if(cur.ready)miss(null)};
+ $('#close').onclick=backToDesk;$('#skip').onclick=()=>{if(cur.ready)miss(null)};
  const inp=$('#guess'),list=$('#ac');let sel=-1,opts=[];
- let n=3;const cdt=setInterval(()=>{n--;beep(880,.05,'square',.02);if(n>0){const b=$('#cdp b');if(b)b.textContent=n}else{clearInterval(cdt);const p=$('#cdp');if(p)p.remove();$('#art').classList.remove('blur');cur.ready=true;inp.disabled=false;inp.focus({preventScroll:true});say('What do you make of it?')}},reduce?1:800);
- const show=()=>{const q=norm(inp.value);if(!q){list.hidden=true;return}opts=CAT[c.cat].filter(x=>norm(x).includes(q)&&!cur.tries.includes(x)).slice(0,6);sel=-1;list.innerHTML=opts.map((o,i)=>`<li data-i="${i}">${o}</li>`).join('');list.hidden=!opts.length};
- inp.oninput=show;
- inp.onkeydown=e=>{if(list.hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;[...list.children].forEach((l,i)=>l.classList.toggle('on',i===sel))}};
- list.onclick=e=>{const li=e.target.closest('li');if(li){inp.value=opts[+li.dataset.i];list.hidden=true;submit()}};
- const submit=()=>{if(cur.done||!cur.ready)return;let v=inp.value.trim();if(!v)return;if(sel>=0&&!list.hidden)v=opts[sel];
+ cur.start=()=>{if(cur.started)return;cur.started=true;let n=3;const p=$('#cdp');if(p)p.innerHTML='first look in <b>3</b>';
+  const cdt=setInterval(()=>{n--;beep(880,.05,'square',.02);if(n>0){const b=$('#cdp b');if(b)b.textContent=n}else{clearInterval(cdt);const p=$('#cdp');if(p)p.remove();$('#art').classList.remove('blur');cur.ready=true;inp.disabled=false;inp.focus({preventScroll:true});say('What do you make of it?')}},reduce?1:900)};
+ const match=q=>CAT[c.cat].filter(x=>(' '+norm(x)).includes(' '+q)&&!cur.tries.includes(x));
+ const show=()=>{const q=norm(inp.value);if(!q){list.hidden=true;opts=[];return}opts=match(q).slice(0,7);sel=opts.length?0:-1;list.innerHTML=opts.map((o,i)=>`<li data-i="${i}" class="${i===0?'on':''}" role="option">${o}</li>`).join('');list.hidden=!opts.length};
+ inp.oninput=()=>{keyTick();show()};
+ inp.onkeydown=e=>{if(e.key==='Escape'){list.hidden=true;return}if(list.hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;[...list.children].forEach((l,i)=>l.classList.toggle('on',i===sel))}};
+ list.onclick=e=>{const li=e.target.closest('li');if(li){inp.value=opts[+li.dataset.i];list.hidden=true;opts=[];sel=-1;submit()}};
+ const submit=()=>{if(cur.done||!cur.ready)return;let v=inp.value.trim();if(!v)return;
   const k=norm(v);let hit=CAT[c.cat].find(x=>norm(x)===k)||ALIAS[k];
-  if(!hit){$('#msg').textContent=`“${v}”: no record in the case files. try again`;beep(180,.12,'square',.03);return}
-  list.hidden=true;inp.value='';$('#msg').textContent='';
+  if(!hit&&!list.hidden&&opts.length)hit=opts[Math.max(sel,0)];
+  if(!hit){$('#msg').textContent=`“${v}”: no record in the case files. Pick a name from the list.`;beep(180,.12,'square',.03);return}
+  list.hidden=true;opts=[];sel=-1;inp.value='';$('#msg').textContent='';
+  if(cur.tries.includes(hit)){$('#msg').textContent=`You already ruled out ${hit}.`;return}
   if(norm(hit)===norm(c.a))solve();else{cur.tries.push(hit);miss(hit)}};
  $('#gf').onsubmit=e=>{e.preventDefault();submit()}};
 
-const upd=()=>{$('#looks').innerHTML=looksBar();$('#lookN').textContent=`${Math.min(cur.step+1,6)}/6`;$('#tries').innerHTML=cur.tries.map(t=>`<s>${t}</s>`).join('');const m=$('#rmark');if(m){m.style.top=(cur.step/5*100)+'%';m.textContent='×'+String(ZOOM[cur.step]).replace(/\.\d+/,'')}};
-const miss=hit=>{if(cur.done)return;cur.marks[cur.step]=hit?'bad':'skip';beep(hit?200:260,.12,'triangle',.05);
+const upd=(showOk)=>{$('#looks').innerHTML=cur.marks.map((m,i)=>`<i class="${m==='ok'&&!showOk?'cur':m||(i===cur.step&&!cur.done?'cur':'')}"></i>`).join('');$('#lookN').textContent=`${Math.min(cur.step+1,6)}/6`;$('#tries').innerHTML=cur.tries.map(t=>`<s>${t}</s>`).join('');const lk=$('#lk');if(lk)lk.textContent=cur.done&&showOk?'Full picture':`Look ${Math.min(cur.step+1,6)} of 6`};
+const addClue=t=>{const e=$('#clues');if(e)e.insertAdjacentHTML('beforeend',`<div>Clue: ${t}</div>`)};
+const miss=hit=>{if(cur.done)return;const c=CASES[st.i];cur.marks[cur.step]=hit?'bad':'skip';beep(hit?200:260,.12,'triangle',.05);
  if(cur.step===5){finish(-1);return}cur.step++;$('#art').style.transform=`scale(${ZOOM[cur.step]})`;upd();
- if(cur.step===5){document.body.classList.add('panic');say('Last look. Make it count.')}else say(hit?['Hmm. Not that.','Sniff… nope.','Cold. Look closer.','Not our suspect.'][cur.tries.length%4]:'Pulling back for a wider view…')};
-const solve=()=>{cur.done=true;cur.marks[cur.step]='ok';upd();$('#gf').hidden=true;$('#skiprow').hidden=true;say('Wait… I smell something.');
+ if(cur.step===2){addClue(c.clues[0]);say('I dug up a clue for you.')}
+ else if(cur.step===4){addClue(c.clues[1]);say('Another clue. We’re close.')}
+ else if(cur.step===5){document.body.classList.add('panic');say('Last look. Make it count.')}
+ else say(hit?['Hmm. Not that.','Sniff… nope.','Cold. Look closer.','Not our suspect.'][cur.tries.length%4]:'Pulling back for a wider view…')};
+const solve=()=>{cur.done=true;cur.marks[cur.step]='ok';upd(false);$('#gf').hidden=true;$('#skiprow').hidden=true;say('Wait… I smell something.');
  $('#frame').classList.add('sweep');beep(440,.6,'sine',.02);setTimeout(()=>finish(cur.step),reduce?0:1150)};
-const finish=k=>{cur.done=true;document.body.classList.remove('panic');upd();$('#art').style.transform='scale(1)';const c=CASES[st.i];
- $('#gf').hidden=true;$('#skiprow').hidden=true;
+const finish=k=>{cur.done=true;document.body.classList.remove('panic');if(k<0)upd(true);$('#art').style.transform='scale(1)';const c=CASES[st.i];
+ $('#gf').hidden=true;$('#skiprow').hidden=true;const lk=$('#lk');if(lk)lk.textContent='Full picture';
+ const before=total();
  const s=$('#stamp');s.className=k<0?'cold':'';s.style.borderColor=s.style.color=k<0?'':rc(k);s.innerHTML=k<0?`Case gone cold<small>It was the ${c.a}</small>`:`Solved<small>${RANKS[k]} · look ${k+1} of 6</small>`;
- setTimeout(()=>{s.classList.add('on');thud();$('#frame').classList.add('shake');if(k>=0)[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.18,'sine',.05),120+i*110))},500);
- st.res.push({k,marks:cur.marks.slice(),cat:c.cat,a:c.a,art:c.art});
+ st.res.push({k,marks:cur.marks.slice(),cat:c.cat,a:c.a,art:c.art});saveDay(st.i+1);
+ setTimeout(()=>{s.classList.add('on');thud();upd(true);$('#frame').classList.add('shake');if(k>=0)[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.18,'sine',.05),120+i*110));$('#hud').innerHTML=hud();countUp(before,total());say(k<0?'Shake it off. The next one’s ours.':BQ[k])},500);
  const d=DIST[c.art],cum=k<0?d[6]:d.slice(0,k+1).reduce((a,b)=>a+b,0);
- setTimeout(()=>{$('#hud').innerHTML=hud();say(k<0?'The trail went cold. We’ll get the next one.':RK[k].q)},700);
- $('#after').innerHTML=`<div class="verdict" style="--rc:${rc(k)}">${badge(k)}<div><b>${k<0?'Cold Case':RANKS[k]}</b><span>${k<0?'The trail went cold.':RK[k].q}</span></div><em>+${k<0?0:PTS[k]}</em></div>
+ $('#after').innerHTML=`<div class="verdict" role="status" style="--rc:${rc(k)}">${badge(k)}<div><b>${k<0?'Cold Case':RANKS[k]}</b><span>${k<0?'The trail went cold.':RK[k].q}</span></div><em>+${k<0?0:PTS[k]}</em></div>
  <div class="stat">${k<0?`${d[6]}% of detectives missed this one too.`:`${cum}% of detectives cracked it by look ${k+1}.`} <span style="opacity:.7">(sample)</span></div>
  <div class="fact"><b>Case note</b>${FACT[c.art]}</div>
- <button class="btn" id="next" style="width:100%;padding:14px">${st.i<2?'Next case →':'Close the Case ▲'}</button>`;
- $('#next').onclick=()=>{const snap=$('#page').innerHTML;st.i++;flip(snap,()=>{if(st.i<3)renderCase();else report()})}};
+ <button class="btn nextbar" id="next" style="width:100%;padding:16px;font-size:16px">${st.i<2?'Next case →':'Close the Case ▲'}</button>`;
+ setTimeout(()=>{const n=$('#next');if(n&&innerWidth<900)n.scrollIntoView({behavior:reduce?'auto':'smooth',block:'end'})},900);
+ $('#next').onclick=()=>{const snap=$('#page').innerHTML;st.i++;flip(snap,()=>{if(st.i<3){renderCase();setTimeout(()=>cur.start(),reduce?0:1100)}else report()})}};
 
 /* ---------- report ---------- */
 const ncdf=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
 const curve=me=>{const W=320,H=110,mu=150,sd=62,X=v=>12+v/300*(W-24),Y=v=>H-22-Math.exp(-((v-mu)**2)/(2*sd*sd))*(H-34);let p='';for(let v=0;v<=300;v+=5)p+=(v?'L':'M')+X(v).toFixed(1)+' '+Y(v).toFixed(1);
  let pm='';for(let v=0;v<=me;v+=5)pm+=(v?'L':'M')+X(v).toFixed(1)+' '+Y(v).toFixed(1);
  return `<svg class="curve" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score spread"><path d="${pm}L${X(me)} ${H-22}L${X(0)} ${H-22}Z" fill="#2f7d4f" opacity=".18"/><path d="${p}" fill="none" stroke="#1d1a16" stroke-width="1.6"/><line x1="12" x2="${W-12}" y1="${H-22}" y2="${H-22}" stroke="#c4beb2"/>${[0,100,200,300].map(v=>`<text x="${X(v)}" y="${H-8}" text-anchor="middle" font-size="9" font-family="Special Elite,monospace" fill="#6b645a">${v}</text>`).join('')}<line x1="${X(me)}" x2="${X(me)}" y1="${Y(me)}" y2="${H-22}" stroke="#b8322a" stroke-width="1.6"/><circle cx="${X(me)}" cy="${Y(me)}" r="3.5" fill="#b8322a"/><text x="${X(me)}" y="${Math.max(10,Y(me)-8)}" text-anchor="middle" font-size="10" font-family="Special Elite,monospace" fill="#b8322a">YOU</text></svg>`};
-const report=()=>{document.body.classList.remove('panic');const stats=store.get('stats',{played:0,streak:0,best:0,solved:0,last:null,sum:0,top:0});const T=total();
+const report=()=>{document.body.classList.remove('panic');$('#page').className='page narrow';saveDay(3,true);const stats=store.get('stats',{played:0,streak:0,best:0,solved:0,last:null,sum:0,top:0});const T=total();
  if(stats.last!==caseNo){stats.played++;stats.streak=(stats.last===caseNo-1?stats.streak:0)+1;stats.best=Math.max(stats.best,stats.streak);stats.solved+=st.res.filter(r=>r.k>=0).length;stats.sum=(stats.sum||0)+T;stats.top=Math.max(stats.top||0,T);stats.last=caseNo;store.set('stats',stats)}
  const L=LADDER.find(l=>T>=l[0]&&T<=l[1]),pct=Math.round(ncdf((T-150)/62)*100);
  const em={ok:'🟩',bad:'🟥',skip:'⬜'};
- const share=`Magnify · Case #${caseNo} 🔍\n`+st.res.map(r=>`${r.marks.filter(Boolean).map(m=>em[m]).join('')}${r.k<0?'🧊':''} ${r.k<0?'Cold Case':RANKS[r.k]}`).join('\n')+`\n${L[2]} · ${T} pts · 🔥${stats.streak}`;
+ const share=`Magnify · Case #${caseNo} 🔍\n`+st.res.map(r=>`${r.marks.filter(Boolean).map(m=>em[m]).join('')}${r.k<0?'🧊':''} ${r.k<0?'Cold Case':RANKS[r.k]}`).join('\n')+`\n${L[2]} · ${T} pts · 🔥${stats.streak}\n${location.href.split('#')[0]}`;
  $('#page').innerHTML=`<div class="mast"><b>Case Report</b><span>Case #${caseNo}<br>Closed</span><button class="x" id="close" aria-label="Back to desk">✕</button></div>
  <div class="big"><b>${T}</b><span>of 300 points</span></div>
  <div class="title2">${L[2]}</div>
@@ -422,7 +459,7 @@ const report=()=>{document.body.classList.remove('panic');const stats=store.get(
  <div class="card"><h3>How was today’s case?</h3><p>1 = meh · 5 = great</p><div class="rate" id="rate">${[1,2,3,4,5].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div></div>
  <div class="pal"><span class="dm">${DOG}</span><span class="bub">${T>=220?'Woof! Top-tier work, partner.':T>=90?'Not bad. Same desk tomorrow?':'Rough day. Biscuit still believes in you.'}</span></div>
  <div class="foot">Found a bug? · Contact · Business inquiries · Privacy<br>Demo: drawings stand in for real photos; crowd numbers are sample data.</div>`;
- $('#close').onclick=()=>{st={i:0,res:[]};backToDesk()};
+ $('#close').onclick=backToDesk;
  $('#page').querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>toast(`${b.dataset.soon} is coming in the full version`));
  $('#idea').onsubmit=e=>{e.preventDefault();if($('#ideaIn').value.trim()){$('#ideaIn').value='';toast('Thanks, detective. Idea filed.')}};
  $('#rate').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('#rate').children].forEach(x=>x.classList.toggle('on',x===b));toast('Thanks for the rating')};
@@ -437,7 +474,16 @@ $('#fad button').onclick=()=>$('#fad').remove();
 let live=4212;setInterval(()=>{live+=Math.round((Math.random()-.45)*9);const e=$('#live');if(e)e.textContent=fmt(live)+' sleuthing now'},2500);
 const gShow=new MutationObserver(()=>{const on=$('#game').classList.contains('show');$('#pet').hidden=on;const f=$('#fad');if(f)f.hidden=on});gShow.observe($('#game'),{attributes:true});
 
-$('#begin').onclick=()=>{st={i:0,res:[]};diveInto(()=>{const c=document.createElement('div');c.className='leaf';c.innerHTML=`<div class="page">${cover()}</div>`;document.body.appendChild(c);renderCase();$('#game').classList.add('show');setTimeout(()=>{rustle();c.classList.add('go');setTimeout(()=>c.remove(),950)},reduce?0:650)})};
+const todays=()=>{const d=store.get('day',null);return d&&d.no===caseNo?d:null};
+const homeState=()=>{const d=todays(),b=$('#begin');if(d&&d.done){b.textContent='View Today’s Report';const T=d.res.reduce((a,r)=>a+(r.k<0?0:PTS[r.k]),0);$('#caseNo').textContent=`Case #${caseNo} closed · ${T} points · new case at midnight`}else if(d&&d.i>0){b.textContent='Resume Sleuthing';$('#caseNo').textContent=`Case #${caseNo} · ${d.i} of 3 solved so far`}else{b.textContent='Begin Sleuthing';$('#caseNo').textContent=`Case #${caseNo} · ${now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}`}};
+$('#begin').onclick=()=>{const d=todays();
+ if(d&&(d.done||d.i>=3)){st={i:3,res:d.res};diveInto(()=>{report();$('#game').classList.add('show')});return}
+ st=d?{i:d.i,res:d.res}:{i:0,res:[]};
+ diveInto(()=>{const c=document.createElement('div');c.className='leaf';c.innerHTML=`<div class="page">${cover()}</div>`;document.body.appendChild(c);renderCase();$('#game').classList.add('show');
+  const go=()=>{rustle();c.classList.add('go');setTimeout(()=>c.remove(),1250);setTimeout(()=>cur.start(),reduce?0:1000)};c.querySelector('#open').onclick=go;c.querySelector('#open').focus()})};
+homeState();
+const howto=()=>modal(`<div class="howto"><h2>How to play<button data-x aria-label="Close">✕</button></h2><div class="kick">Three cases a day. Same for everyone.</div><ol><li>Each case starts as an extreme close-up of a famous thing.</li><li>Type a guess and pick it from the list. Every wrong guess or skip zooms out. Clues appear after looks 2 and 4.</li><li>Solve it in fewer looks for a higher rank, from Mastermind (1 look) to Bystander (6). Keep your streak to unlock disguises.</li></ol><button class="btn" data-x style="margin-top:16px;width:100%;padding:14px">Got it</button></div>`);
+if(!store.get('seen',false)){store.set('seen',true);setTimeout(howto,600)}
 document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>toast(`${b.dataset.soon} is coming in the full version`));
 
 /* ---------- menu, settings, disguises ---------- */
@@ -452,7 +498,7 @@ $('#bMenu').onclick=()=>{const m=modal(`<h2>Menu<button data-x aria-label="Close
  m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>toast(`${b.dataset.s} is coming in the full version`));
  m.querySelector('[data-go=daily]').onclick=()=>{m.remove();$('#begin').click()};
  m.querySelector('[data-go=set]').onclick=()=>{m.remove();$('#bSet').click()};
- m.querySelector('[data-go=faq]').onclick=()=>{m.remove();faq()}};
+ m.querySelector('[data-go=faq]').onclick=()=>{m.remove();howto()}};
 const faq=()=>modal(`<h2>How to Play<button data-x aria-label="Close">✕</button></h2><div class="kick">Three cases a day. Same for everyone.</div>
  <p>Each case starts as an extreme close-up. Guess what it is from the list. Every wrong guess or skip zooms out, and look 6 shows the whole picture.</p>
  <p><b>Ranks:</b> ${RANKS.map((r,i)=>`${i+1} look${i?'s':''} = ${r}`).join(' · ')}. Miss all six and the case goes cold.</p><p>Come back daily to keep your streak and unlock disguises.</p>`);
