@@ -218,6 +218,19 @@ body.panic #guess{border-color:var(--red)}
 @media(min-width:900px){.page{width:min(1080px,94vw);margin:28px auto;min-height:0;box-shadow:0 24px 70px rgba(0,0,0,.55);border-radius:2px;padding:24px 32px 32px}.page.narrow{width:min(660px,94vw)}.cgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:start}.cgrid #frame{max-width:min(100%,64vh)}.rcol{position:sticky;top:20px}.leaf .page{box-shadow:none}}
 .lcol,.rcol{display:grid;gap:12px}
 @media(max-width:600px){.pp{right:-26%!important}}
+.sw{position:relative;flex:none;width:48px;height:28px;border-radius:14px;border:0;padding:0;background:#b9b2a5;cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.sw[aria-checked=true]{background:var(--green)}.sw[aria-checked=true]::after{transform:translateX(20px)}
+.sw:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.srow b{display:block;font:400 17px/1.3 "Special Elite",monospace;color:var(--ink)}.srow span{display:block;font-size:13px;color:var(--muted);line-height:1.4}
+.sh{font:700 15px/1 "Playfair Display",serif;margin:20px 0 2px;color:var(--ink)}
+.sback{background:none;border:0;padding:0;font:400 15px "Special Elite",monospace;color:var(--muted);cursor:pointer;margin:-4px 0 12px}
+.sback:hover{color:var(--ink)}
+.sfoot{display:flex;justify-content:center;gap:18px;margin-top:18px;font-size:13px}.sfoot button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit}
+body.lowp .paper,body.lowp #lamp,body.lowp #steam path,body.lowp .cta,body.lowp .tail,body.lowp .live::before,body.lowp .front .open{animation:none!important}
+body.lowp .mote{display:none}
+body.cb{--muted:#3d3832;--line:#9c958a}body.cb .clues div,body.cb .msg,body.cb #msg{color:#111}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -256,6 +269,8 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 
 /* ---------- sound ---------- */
 let soundOn=store.get('sound',true),ac=null;
+const OPT=Object.assign({lowp:false,cb:false,corr:true,clear:true,link:true},store.get('opt',{}));
+const applyOpt=()=>{document.body.classList.toggle('lowp',OPT.lowp);document.body.classList.toggle('cb',OPT.cb)};applyOpt();
 const beep=(f,d=.08,type='triangle',v=.06)=>{if(!soundOn)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
 const setSoundIcon=()=>{$('#wave').style.opacity=soundOn?1:.15};setSoundIcon();
 $('#bSound').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);setSoundIcon();beep(660);toast(soundOn?'Sound on':'Sound off')};
@@ -352,7 +367,8 @@ const FACT={eiffel:'Built for the 1889 World’s Fair, it was only meant to stan
 const DIST={eiffel:[4,11,23,27,18,10,7],toaster:[2,6,14,25,26,17,10],baseball:[9,21,28,20,12,6,4]};
 const CROWD=48213;
 const LADDER=[[0,89,'Witness','Saw something, said nothing.'],[90,159,'Constable','Walking the beat.'],[160,219,'Inspector','A steady hand on the case.'],[220,279,'Chief Inspector','The department’s best.'],[280,300,'Legendary Sleuth','Case closed before it opened.']];
-const rc=k=>k<0?'#5b6470':RK[k].c;
+const CBC=['#b77a00','#007a5a','#0060a8','#b0407f','#c74a00','#4a4a4a'];
+const rc=k=>k<0?'#5b6470':OPT.cb?CBC[k]:RK[k].c;
 const badge=(k,s=34)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="${rc(k)}"/><circle cx="20" cy="20" r="14" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="2 2"/>${k<0?'<path d="M13 20h14M20 13v14" stroke="#fff" stroke-width="3" transform="rotate(45 20 20)"/>':'<path d="M20 9l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L20 25.5l-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1z" fill="#fff"/>'}</svg>`;
 const total=()=>st.res.reduce((a,r)=>a+(r.k<0?0:PTS[r.k]),0);
 const fmt=n=>n.toLocaleString();
@@ -395,11 +411,12 @@ const renderCase=()=>{const c=CASES[st.i];cur={step:0,marks:Array(6).fill(''),tr
  list.onclick=e=>{const li=e.target.closest('li');if(li){inp.value=opts[+li.dataset.i];list.hidden=true;opts=[];sel=-1;submit()}};
  const submit=()=>{if(cur.done||!cur.ready)return;let v=inp.value.trim();if(!v)return;
   const k=norm(v);let hit=CAT[c.cat].find(x=>norm(x)===k)||ALIAS[k];
-  if(!hit&&!list.hidden&&opts.length)hit=opts[Math.max(sel,0)];
+  if(!hit&&!list.hidden&&opts.length){hit=opts[Math.max(sel,0)];if(OPT.corr){inp.value=hit;list.hidden=true;opts=[];sel=-1;$('#msg').textContent=`Did you mean ${hit}? Press Enter or Guess to confirm.`;inp.focus();return}}
+  if(!hit){const t=cur.tries.find(x=>(' '+norm(x)).includes(' '+k));if(t){$('#msg').textContent=`You already ruled out ${t}.`;return}}
   if(!hit){$('#msg').textContent=`“${v}”: no record in the case files. Pick a name from the list.`;beep(180,.12,'square',.03);return}
   list.hidden=true;opts=[];sel=-1;inp.value='';$('#msg').textContent='';
   if(cur.tries.includes(hit)){$('#msg').textContent=`You already ruled out ${hit}.`;return}
-  if(norm(hit)===norm(c.a))solve();else{cur.tries.push(hit);miss(hit)}};
+  if(norm(hit)===norm(c.a))solve();else{cur.tries.push(hit);miss(hit);if(!OPT.clear){inp.value=v;inp.select()}}};
  $('#gf').onsubmit=e=>{e.preventDefault();submit()}};
 
 const upd=(showOk)=>{$('#looks').innerHTML=cur.marks.map((m,i)=>`<i class="${m==='ok'&&!showOk?'cur':m||(i===cur.step&&!cur.done?'cur':'')}"></i>`).join('');$('#lookN').textContent=`${Math.min(cur.step+1,6)}/6`;$('#tries').innerHTML=cur.tries.map(t=>`<s>${t}</s>`).join('');const lk=$('#lk');if(lk)lk.textContent=cur.done&&showOk?'Full picture':`Look ${Math.min(cur.step+1,6)} of 6`};
@@ -435,7 +452,7 @@ const report=()=>{document.body.classList.remove('panic');$('#page').className='
  if(stats.last!==caseNo){stats.played++;stats.streak=(stats.last===caseNo-1?stats.streak:0)+1;stats.best=Math.max(stats.best,stats.streak);stats.solved+=st.res.filter(r=>r.k>=0).length;stats.sum=(stats.sum||0)+T;stats.top=Math.max(stats.top||0,T);stats.last=caseNo;store.set('stats',stats)}
  const L=LADDER.find(l=>T>=l[0]&&T<=l[1]),pct=Math.round(ncdf((T-150)/62)*100);
  const em={ok:'🟩',bad:'🟥',skip:'⬜'};
- const share=`Magnify · Case #${caseNo} 🔍\n`+st.res.map(r=>`${r.marks.filter(Boolean).map(m=>em[m]).join('')}${r.k<0?'🧊':''} ${r.k<0?'Cold Case':RANKS[r.k]}`).join('\n')+`\n${L[2]} · ${T} pts · 🔥${stats.streak}\n${location.href.split('#')[0]}`;
+ const share=`Magnify · Case #${caseNo} 🔍\n`+st.res.map(r=>`${r.marks.filter(Boolean).map(m=>em[m]).join('')}${r.k<0?'🧊':''} ${r.k<0?'Cold Case':RANKS[r.k]}`).join('\n')+`\n${L[2]} · ${T} pts · 🔥${stats.streak}${OPT.link?'\n'+location.href.split('#')[0]:''}`;
  $('#page').innerHTML=`<div class="mast"><b>Case Report</b><span>Case #${caseNo}<br>Closed</span><button class="x" id="close" aria-label="Back to desk">✕</button></div>
  <div class="big"><b>${T}</b><span>of 300 points</span></div>
  <div class="title2">${L[2]}</div>
@@ -502,10 +519,13 @@ $('#bMenu').onclick=()=>{const m=modal(`<h2>Menu<button data-x aria-label="Close
 const faq=()=>modal(`<h2>How to Play<button data-x aria-label="Close">✕</button></h2><div class="kick">Three cases a day. Same for everyone.</div>
  <p>Each case starts as an extreme close-up. Guess what it is from the list. Every wrong guess or skip zooms out, and look 6 shows the whole picture.</p>
  <p><b>Ranks:</b> ${RANKS.map((r,i)=>`${i+1} look${i?'s':''} = ${r}`).join(' · ')}. Miss all six and the case goes cold.</p><p>Come back daily to keep your streak and unlock disguises.</p>`);
-$('#bSet').onclick=()=>{const m=modal(`<h2>Settings<button data-x aria-label="Close">✕</button></h2><div class="kick">Saved on this device</div>
- <label class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>Sound effects</span><input type="checkbox" id="sSound" ${soundOn?'checked':''}></label>
- <div class="row" style="padding:10px 0"><span>Reset stats and streak</span><button class="btn ghost" id="sReset">Reset</button></div>`);
- m.querySelector('#sSound').onchange=e=>{soundOn=e.target.checked;store.set('sound',soundOn);setSoundIcon()};
+$('#bSet').onclick=()=>{const m=modal(`<h2>Settings<button data-x aria-label="Close">✕</button></h2><button class="sback" id="sBack">← Back to Menu</button><div class="srow"><div><b id="l_sound">Sound Effects</b><span>Stamps, page flips and typewriter clicks.</span></div><button class="sw" role="switch" data-o="sound" aria-labelledby="l_sound"></button></div><div class="srow"><div><b id="l_lowp">Low-Power Mode</b><span>Lighter graphics and fewer background animations.</span></div><button class="sw" role="switch" data-o="lowp" aria-labelledby="l_lowp"></button></div><div class="srow"><div><b id="l_cb">Colorblind Mode</b><span>Darker text and more clearly separated rank colors.</span></div><button class="sw" role="switch" data-o="cb" aria-labelledby="l_cb"></button></div><div class="srow"><div><b id="l_corr">Answer Corrections</b><span>Preview the corrected answer before it counts. Off accepts it right away.</span></div><button class="sw" role="switch" data-o="corr" aria-labelledby="l_corr"></button></div><div class="srow"><div><b id="l_clear">Clear Rejected Guesses</b><span>Empty the answer box after a wrong guess.</span></div><button class="sw" role="switch" data-o="clear" aria-labelledby="l_clear"></button></div><div class="srow"><div><b id="l_link">Share Link</b><span>Add a Magnify link under shared results.</span></div><button class="sw" role="switch" data-o="link" aria-labelledby="l_link"></button></div><div class="sh">Account &amp; Purchases</div><div class="srow"><div><b>My Agency</b><span>Your profile, badges and purchases.</span></div><button class="btn ghost" data-soon="My Agency">Open →</button></div><div class="srow"><div><b>Restore Purchases</b><span>Unlocked on another device?</span></div><button class="btn ghost" data-soon="Restore">Restore</button></div><div class="srow"><div><b>Reset Stats &amp; Streak</b><span>Start your record over. This can’t be undone.</span></div><button class="btn ghost" id="sReset">Reset</button></div><div class="sfoot"><button data-soon="Privacy Policy">Privacy</button><button id="sFaq">FAQ</button><button data-soon="Contact">Contact</button></div>`);
+ const get=o=>o==='sound'?soundOn:OPT[o];
+ m.querySelectorAll('.sw').forEach(b=>{b.setAttribute('aria-checked',get(b.dataset.o));b.onclick=()=>{const o=b.dataset.o,v=!get(o);b.setAttribute('aria-checked',v);
+  if(o==='sound'){soundOn=v;store.set('sound',v);setSoundIcon()}else{OPT[o]=v;store.set('opt',OPT);applyOpt()}beep(v?660:440,.05,'sine',.03)}});
+ m.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>toast(`${b.dataset.soon} is coming in the full version`));
+ m.querySelector('#sBack').onclick=()=>{m.remove();$('#bMenu').click()};
+ m.querySelector('#sFaq').onclick=()=>{m.remove();howto()};
  m.querySelector('#sReset').onclick=e=>{if(e.target.dataset.c){store.set('stats',{played:0,streak:0,best:0,solved:0,last:null});toast('Stats reset');m.remove()}else{e.target.dataset.c=1;e.target.textContent='Tap again to confirm'}}};
 const DIS=[['Brass Glass','#c9a24a',0],['Silver Glass','#c7cdd3',3],['Deerstalker','#7a5b3a',7],['Bloodhound','#9b5a2e',14],['Gold Glass','#f2c94c',30],['Trench Coat','#a68a5b',45],['Night Owl','#5d6b8a',60],['Pipe','#5a3a24',75],['Ruby Glass','#c0392b',100],['Master Key','#8e7cc3',365]];
 $('#bDis').onclick=()=>{const streak=store.get('stats',{streak:0}).streak,sel=store.get('dis',0);
