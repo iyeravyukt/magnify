@@ -304,7 +304,7 @@ body.cb{--muted:#3d3832;--line:#9c958a}body.cb .clues div,body.cb .msg,body.cb #
 {
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem('mag_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mag_'+k,JSON.stringify(v))}catch(e){}}};
-const BUILD='f2f223a1bee1',Q0=location.search;const verCheck=()=>{if(BUILD.startsWith('__'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===BUILD||!/^[0-9a-f]{8,}$/.test(v))return;let n=0;try{n=+sessionStorage.getItem('mag_rl')||0;sessionStorage.setItem('mag_rl',n+1)}catch(e){}if(n<3){const u=new URL(location.origin+location.pathname+Q0);u.searchParams.set('v',v);location.replace(u)}}).catch(()=>{})};verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RUN.mode!=='lineup')verCheck()});
+const BUILD='9c15f48a07f7',Q0=location.search;const verCheck=()=>{if(BUILD.startsWith('__'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===BUILD||!/^[0-9a-f]{8,}$/.test(v))return;let n=0;try{n=+sessionStorage.getItem('mag_rl')||0;sessionStorage.setItem('mag_rl',n+1)}catch(e){}if(n<3){const u=new URL(location.origin+location.pathname+Q0);u.searchParams.set('v',v);location.replace(u)}}).catch(()=>{})};verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RUN.mode!=='lineup')verCheck()});
 if(/[?&]replay\b/.test(location.search)){['day','cur'].forEach(k=>{try{localStorage.removeItem('mag_'+k)}catch(e){}});history.replaceState(null,'',location.pathname)}
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
 
@@ -747,7 +747,7 @@ setInterval(()=>{if(RUN.mode!=='lineup'||RUN.luOff||!RUN.roundAt||!$('#game').cl
  e.textContent=`⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} left this round`;e.classList.toggle('low',left<=20);if(left<=0)finish(-1)},1000);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=[...document.querySelectorAll('.modal')].pop();if(m)m.remove()}});
 /* ---------- accounts, friends, pro ---------- */
-const PRO_LINK='',PRO_PRICE='$2.99 once';
+const PRO_LINK='https://buy.stripe.com/test_7sY00j8s4bYQ6Yy6Q43sI00',PRO_PRICE='$2.99 once';
 const SBA=SB.u.replace('/rest/v1/','/auth/v1/');let AU=store.get('auth',null);
 const authFetch=(url,o={})=>fetch(url,{...o,headers:{apikey:SB.k,'Content-Type':'application/json',...(AU?{Authorization:'Bearer '+AU.at}:{}),...(o.headers||{})}});
 const setAuth=j=>{AU=j?{at:j.access_token,rt:j.refresh_token,exp:Date.now()+(+j.expires_in||3600)*1000,uid:j.user?j.user.id:AU&&AU.uid,email:j.user?j.user.email:AU&&AU.email}:null;store.set('auth',AU)};
