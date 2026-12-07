@@ -260,6 +260,10 @@ body.cb{--muted:#3d3832;--line:#9c958a}body.cb .clues div,body.cb .msg,body.cb #
 .lup{display:grid;grid-template-columns:22px 1fr auto auto;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:3px;background:#fff;font:400 14px Inter}
 #luP .lup{grid-template-columns:1fr}
 .lup.me{border-color:var(--ink);background:var(--paper2)}
+.lup.out{opacity:.45;text-decoration:line-through}
+.lurange{width:100%;accent-color:var(--ink)}
+.lutime{font:700 13px Inter;text-align:center;margin:6px 0 0;color:var(--muted)}
+.lutime.low{color:var(--red)}
 .mini-lub{margin:6px 0 0;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .mini-lub .lup{padding:3px 6px;font-size:12px;gap:6px}
 .fpq{width:100%;margin:12px 0 8px;padding:10px;border:2px solid var(--ink);border-radius:3px;font:400 15px "Special Elite",monospace;background:#fff;color:var(--ink)}
@@ -509,7 +513,7 @@ const renderCase=()=>{const c=RUN.cases[st.i];cur={step:0,marks:Array(6).fill(''
  </div></div>
  <div class="adslot">Ad space (placeholder)</div>`;
  $('#art').style.transform=`scale(${ZOOM[0]})`;
- $('#gmenu').onclick=()=>$('#bMenu').click();$('#close').onclick=()=>{if(RUN.endless&&st.res.length)miniReport();else backToDesk()};if(RUN.endless&&!RUN.pending){RUN.pending=RUN.more();prep([RUN.pending])}$('#skip').onclick=()=>{if(cur.ready)miss(null)};
+ $('#gmenu').onclick=()=>$('#bMenu').click();$('#close').onclick=()=>{if(RUN.endless&&st.res.length)miniReport();else{luLeave();backToDesk()}};if(RUN.endless&&!RUN.pending){RUN.pending=RUN.more();prep([RUN.pending])}$('#skip').onclick=()=>{if(cur.ready)miss(null)};
  const inp=$('#guess'),list=$('#ac');let sel=-1,opts=[];
  cur.start=()=>{if(cur.started)return;cur.started=true;let n=3;const p=$('#cdp');if(p)p.innerHTML='first look in <b>3</b>';
   const cdt=setInterval(()=>{n--;beep(880,.05,'square',.02);if(n>0){const b=$('#cdp b');if(b)b.textContent=n}else{clearInterval(cdt);const p=$('#cdp');if(p)p.remove();$('#art').classList.remove('blur');cur.ready=true;inp.disabled=false;inp.focus({preventScroll:true});say('What do you make of it?');const sv=store.get('cur',null);if(RUN.mode==='daily'&&sv&&sv.no===caseNo&&sv.i===st.i&&sv.step>0){Object.assign(cur,{step:sv.step,marks:sv.marks,tries:sv.tries});$('#art').style.transform=`scale(${ZOOM[cur.step]})`;if(cur.step>=2&&c.clues[0])addClue(c.clues[0]);if(cur.step>=4&&c.clues[1])addClue(c.clues[1]);if(cur.step===5)document.body.classList.add('panic');upd();say('Picking up where we left off.')}}},reduce?1:900)};
@@ -555,7 +559,7 @@ const finish=k=>{cur.done=true;document.body.classList.remove('panic');if(k<0)up
  if(RUN.endless)$('#quit').onclick=()=>{const snap=$('#page').innerHTML;flip(snap,miniReport)};
  if(c.w&&c.w.cp)c.w.cp.then(()=>{const e=$('#cred');if(e&&c.w.credit)e.textContent=c.w.credit+', '});
  setTimeout(()=>{const n=$('#next');if(n&&innerWidth<900)n.scrollIntoView({behavior:reduce?'auto':'smooth',block:'end'})},900);
- $('#next').onclick=async()=>{if(RUN.endless){const b=$('#next');b.disabled=true;b.textContent='Pulling the next file…';const nc=RUN.pending||RUN.more();RUN.pending=null;await prep([nc]);RUN.cases.push(nc)}const snap=$('#page').innerHTML;st.i++;flip(snap,()=>{if(st.i<N()){renderCase();setTimeout(()=>cur.start(),reduce?0:1100)}else (RUN.mode==='daily'?report():miniReport())})}};
+ $('#next').onclick=async()=>{if(RUN.endless){const b=$('#next');b.disabled=true;b.textContent='Pulling the next file…';const nc=RUN.pending||RUN.more();RUN.pending=null;await prep([nc]);RUN.cases.push(nc)}const snap=$('#page').innerHTML;st.i++;flip(snap,()=>{if(st.i<N()){renderCase();setTimeout(()=>cur.start(),reduce?0:1100)}else (RUN.mode==='daily'?report():miniReport())})};if(RUN.mode==='lineup'&&st.i<N()-1)luGate()};
 
 /* ---------- report ---------- */
 const ncdf=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
@@ -659,11 +663,11 @@ const miniReport=()=>{document.body.classList.remove('panic');$('#page').classNa
  <div class="big"><b>${T}</b><span>of ${max} points</span></div>
  <div>${st.res.map(r=>`<div class="rline"><div class="mini">${artOf(r)}</div><div><b>${r.a}</b><br><span>${r.cat}</span></div><div class="rk" style="color:${rc(r.k)}">${r.k<0?'Cold Case':RANKS[r.k]}<br>+${r.k<0?0:PTS[r.k]}</div></div>`).join('')}</div>
  ${RUN.mode==='lineup'?`<div class="sec"><span>Line-Up standings</span><span>Room ${RUN.code}</span></div><div id="lustand" class="lub"></div><p class="note" id="luwait" style="margin:8px 0">Checking the standings…</p>`:''}
- <button class="bigbtn b1" id="again">${RUN.mode==='free'?'Play again ∞':RUN.mode==='pack'?'Replay this pack':RUN.mode==='lineup'?'New Line-Up':'Back to the archive'}</button>
+ <button class="bigbtn b1" id="again">${RUN.mode==='free'?'Play again ∞':RUN.mode==='pack'?'Replay this pack':RUN.mode==='lineup'?'Play again with this room':'Back to the archive'}</button>
  <button class="bigbtn b2" id="desk2">Back to the desk</button>
  <div class="note">Practice cases don’t change your daily streak.</div>`;
  $('#close').onclick=$('#desk2').onclick=backToDesk;
- $('#again').onclick=()=>{if(RUN.mode==='free')(RUN.ci!=null?freeCat(RUN.ci):freePlay());else if(RUN.mode==='pack')playPack(RUN.pack);else if(RUN.mode==='lineup'){backToDesk();lineup()}else{backToDesk();archive()}};if(RUN.mode==='lineup')luPoll()};
+ $('#again').onclick=()=>{if(RUN.mode==='free')(RUN.ci!=null?freeCat(RUN.ci):freePlay());else if(RUN.mode==='pack')playPack(RUN.pack);else if(RUN.mode==='lineup')luAgain();else{backToDesk();archive()}};if(RUN.mode==='lineup')luPoll()};
 const agency=()=>{const s=store.get('stats',{played:0,streak:0,best:0,solved:0,sum:0,top:0}),t=store.get('ranks',[0,0,0,0,0,0,0]),f=store.get('free',{rounds:0,pts:0,best:0}),a=store.get('arch',{}),p=store.get('packs',{}),mx=Math.max(1,...t),next=DIS.find(x=>x[2]>s.streak);
  modal(`<h2>My Agency<button data-x aria-label="Close">✕</button></h2><div class="kick">Your detective record, saved on this device.</div>
  <div class="stats"><div><b>${s.streak}</b><span>Streak</span></div><div><b>${s.best}</b><span>Best streak</span></div><div><b>${s.played}</b><span>Days played</span></div><div><b>${s.top||0}</b><span>Best day</span></div></div>
@@ -674,36 +678,55 @@ const agency=()=>{const s=store.get('stats',{played:0,streak:0,best:0,solved:0,s
  <div class="sec"><span>Next disguise</span><span></span></div>
  <p style="margin:8px 0;font:400 14px Inter">${next?`<b>${next[0]}</b> unlocks at a ${next[2]}-day streak. ${next[2]-s.streak} to go.`:'Every disguise unlocked. Legendary.'}</p>
  <div class="card"><h3>Agency Account</h3><p>Sync your record across devices and add friends for Line-Up.</p><button class="btn" data-soon="Accounts">Notify me</button></div>`)};
-const LUC=5,luPid=()=>{let p=store.get('pid','');if(!p){p=Math.random().toString(36).slice(2,10);store.set('pid',p)}return p};
-const luCases=seed=>{const r=rng(seed);r();r();return Array.from({length:LUC},(_,i)=>{const sl=DSLOTS[i%3],cat=sl[Math.floor(r()*sl.length)];return photoCase(cat,cat.items[Math.floor(r()*Math.min(8,cat.items.length))],r)})};
-const luState=code=>sb('rpc/lu_state',{p_code:code});
-const luBoard=(ps,me)=>(ps||[]).map((p,i)=>`<div class="lup${p.pid===me?' me':''}"><span>${i+1}</span><b>${esc(p.name)}</b><span>${p.done}/${LUC}</span><b>${p.points}</b></div>`).join('');
-const lineup=pre=>{const code0=typeof pre==='string'?pre.toUpperCase():'';const m=modal(`<h2>Line-Up<button data-x aria-label="Close">✕</button></h2><div class="kick">Same ${LUC} cases for everyone. Most points wins.</div>
- <ol class="howto" style="margin:0 0 12px;padding-left:20px;display:grid;gap:6px;font:400 14px/1.45 Inter"><li>Start a room and send the invite link.</li><li>When the host starts, everyone gets the same ${LUC} photos.</li><li>Fewer looks, more points. Watch the live standings.</li></ol>
+const luPid=()=>{let p=store.get('pid','');if(!p){p=Math.random().toString(36).slice(2,10);store.set('pid',p)}return p};
+const luCases=(seed,n)=>{const r=rng(seed);r();r();return Array.from({length:n},(_,i)=>{const sl=DSLOTS[i%3],cat=sl[Math.floor(r()*sl.length)];return photoCase(cat,cat.items[Math.floor(r()*Math.min(8,cat.items.length))],r)})};
+const luState=code=>sb('rpc/lu_state',{p_code:code,p_pid:luPid()});
+const luBoard=(ps,me,n)=>(ps||[]).map((p,i)=>`<div class="lup${p.pid===me?' me':''}${p.gone?' out':''}"><span>${p.gone?'✕':i+1}</span><b>${esc(p.name)}</b><span>${p.gone?'left':p.done+'/'+n}</span><b>${p.points}</b></div>`).join('');
+const luSeed=()=>1+Math.floor(Math.random()*2e9);
+const lineup=pre=>{const code0=typeof pre==='string'?pre.toUpperCase():'';const m=modal(`<h2>Line-Up<button data-x aria-label="Close">✕</button></h2><div class="kick">Same photos for everyone. Most points wins.</div>
+ <ol class="howto" style="margin:0 0 12px;padding-left:20px;display:grid;gap:6px;font:400 14px/1.45 Inter"><li>Start a room and send the invite link.</li><li>The host picks 1 to 10 rounds and starts. Everyone gets the same photos.</li><li>Each round has a 3-minute timer, and the next round starts when everyone is done.</li><li>Fewer looks, more points. Quit and you’re out; the rest play on.</li></ol>
  <input id="luN" class="fpq" maxlength="16" placeholder="Your detective name" value="${esc(store.get('name',''))}" aria-label="Your name">
  <button class="btn" id="luNew" style="width:100%;padding:14px">Start a room</button>
  <div style="display:flex;gap:8px;margin-top:10px"><input id="luC" class="fpq" style="margin:0;text-transform:uppercase" maxlength="4" placeholder="Code" value="${esc(code0)}" aria-label="Room code"><button class="btn" id="luJ">Join</button></div>
  <p class="note" id="luM" style="margin-top:10px"></p>`);
  const name=()=>{const n=m.querySelector('#luN').value.trim().slice(0,16);if(!n){m.querySelector('#luM').textContent='Add your detective name first.';m.querySelector('#luN').focus();return null}store.set('name',n);return n};
  const fail=()=>{m.querySelector('#luM').textContent='Couldn’t reach the Line-Up desk. Check your connection and try again.'};
- m.querySelector('#luNew').onclick=async()=>{const n=name();if(!n)return;const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join(''),seed=1+Math.floor(Math.random()*2e9);
-  try{await sb('rpc/lu_create',{p_code:code,p_seed:seed,p_pid:luPid()});await sb('rpc/lu_join',{p_code:code,p_pid:luPid(),p_name:n});m.remove();luLobby(code,true)}catch(e){fail()}};
+ m.querySelector('#luNew').onclick=async()=>{const n=name();if(!n)return;const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
+  try{await sb('rpc/lu_create',{p_code:code,p_seed:luSeed(),p_pid:luPid()});await sb('rpc/lu_join',{p_code:code,p_pid:luPid(),p_name:n});m.remove();luLobby(code,true,0)}catch(e){fail()}};
  const join=async()=>{const n=name();if(!n)return;const code=m.querySelector('#luC').value.trim().toUpperCase();if(code.length!==4){m.querySelector('#luM').textContent='Room codes are 4 letters.';return}
-  try{const r=await sb('rpc/lu_join',{p_code:code,p_pid:luPid(),p_name:n});if(!r){m.querySelector('#luM').textContent=`No room ${code}. Check the code.`;return}m.remove();luLobby(code,false)}catch(e){fail()}};
+  try{const r=await sb('rpc/lu_join',{p_code:code,p_pid:luPid(),p_name:n});if(!r){m.querySelector('#luM').textContent=`No room ${code}. Check the code.`;return}m.remove();luLobby(code,r.host===luPid(),0)}catch(e){fail()}};
  m.querySelector('#luJ').onclick=join;m.querySelector('#luC').onkeydown=e=>{if(e.key==='Enter')join()};
  if(code0&&store.get('name',''))m.querySelector('#luJ').focus()};
-const luLobby=(code,host)=>{const link=location.origin+location.pathname+'?room='+code;const m=modal(`<h2>Line-Up<button data-x aria-label="Close">✕</button></h2><div class="kick">Room code</div>
+const luLobby=(code,host,lastGame)=>{const link=location.origin+location.pathname+'?room='+code;const m=modal(`<h2>Line-Up<button data-x aria-label="Close">✕</button></h2><div class="kick">Room code</div>
  <div class="lucode">${code}</div><button class="btn" id="luL" style="width:100%;padding:12px;background:none;color:var(--ink)">Copy invite link</button>
- <div class="sec" style="margin-top:14px"><span>Detectives in the room</span><span id="luCnt"></span></div><div id="luP" class="lub"></div>
+ <div class="sec" style="margin-top:14px"><span>Rounds</span><span id="luRn">5</span></div>
+ ${host?`<input type="range" id="luR" class="lurange" min="1" max="10" step="1" value="${store.get('lurounds',5)}" aria-label="Number of rounds">`:`<p class="note" style="text-align:left;margin:4px 0">The host picks the number of rounds.</p>`}
+ <div class="sec" style="margin-top:10px"><span>Detectives in the room</span><span id="luCnt"></span></div><div id="luP" class="lub"></div>
  ${host?`<button class="btn" id="luGo" style="width:100%;padding:14px;margin-top:12px">Start the Line-Up</button>`:`<p class="note" style="margin-top:12px">Waiting for the host to start…</p>`}`);
  m.querySelector('#luL').onclick=()=>{const t=`Join my Magnify Line-Up! Room ${code}: ${link}`;(navigator.share&&matchMedia('(pointer:coarse)').matches?navigator.share({text:t}).catch(()=>{}):navigator.clipboard.writeText(t).then(()=>toast('Invite link copied'),()=>toast(link)))};
- let seed=0,go=false;const begin=()=>{if(go)return;go=true;m.remove();startRun({mode:'lineup',code,cases:luCases(seed),label:'Line-Up '+code});luPoll()};
- if(host)m.querySelector('#luGo').onclick=async()=>{try{await sb('rpc/lu_start',{p_code:code,p_pid:luPid()});const r=await luState(code);seed=r.seed;begin()}catch(e){toast('Couldn’t start. Try again.')}};
- const tick=async()=>{if(!m.isConnected||go)return;try{const r=await luState(code);if(!r){m.remove();toast('That room has closed');return}seed=r.seed;const ps=r.players||[];m.querySelector('#luP').innerHTML=ps.map(p=>`<div class="lup${p.pid===luPid()?' me':''}"><b>${esc(p.name)}</b></div>`).join('');m.querySelector('#luCnt').textContent=ps.length;if(r.started&&!host){begin();return}}catch(e){}setTimeout(tick,2000)};tick()};
-let luT=0;const luPoll=()=>{clearTimeout(luT);if(RUN.mode!=='lineup')return;const code=RUN.code;luState(code).then(r=>{if(RUN.mode!=='lineup'||RUN.code!==code)return;const html=luBoard(r&&r.players,luPid());
-  let e=$('#lub');if(!e&&$('#game').classList.contains('show')){const mast=$('#page .mast');if(mast){mast.insertAdjacentHTML('afterend','<div id="lub" class="lub mini-lub"></div>');e=$('#lub')}}if(e)e.innerHTML=html;
-  const f=$('#lustand');if(f){f.innerHTML=html;const ps=(r&&r.players)||[];const all=ps.length&&ps.every(p=>p.done>=LUC);$('#luwait').textContent=all?(ps[0].pid===luPid()?'You top the Line-Up! 🔎':`${ps[0].name} tops the Line-Up.`):'Waiting for the others to finish…';if(all)return 'stop'}}).catch(()=>{}).then(x=>{if(x!=='stop'&&RUN.mode==='lineup'&&RUN.code===code&&!RUN.luOff)luT=setTimeout(luPoll,3000)})};
+ let go=false;const begin=r=>{if(go)return;go=true;m.remove();startRun({mode:'lineup',code,host,game:r.game,rounds:r.rounds,cases:luCases(r.seed,r.rounds),label:'Line-Up '+code});luPoll()};
+ if(host){const R=m.querySelector('#luR'),show=()=>m.querySelector('#luRn').textContent=R.value;show();let t=0;
+  R.oninput=()=>{show();store.set('lurounds',+R.value);clearTimeout(t);t=setTimeout(()=>sb('rpc/lu_rounds',{p_code:code,p_pid:luPid(),p_rounds:+R.value}).catch(()=>{}),250)};
+  sb('rpc/lu_rounds',{p_code:code,p_pid:luPid(),p_rounds:+R.value}).catch(()=>{});
+  m.querySelector('#luGo').onclick=async()=>{try{await sb('rpc/lu_start',{p_code:code,p_pid:luPid(),p_rounds:+R.value});begin(await luState(code))}catch(e){toast('Couldn’t start. Try again.')}}}
+ const tick=async()=>{if(!m.isConnected||go)return;try{const r=await luState(code);if(!r){m.remove();toast('That room has closed');return}const ps=(r.players||[]).filter(p=>!p.gone);m.querySelector('#luP').innerHTML=ps.map(p=>`<div class="lup${p.pid===luPid()?' me':''}"><b>${esc(p.name)}</b></div>`).join('');m.querySelector('#luCnt').textContent=ps.length;if(!host)m.querySelector('#luRn').textContent=r.rounds;if(r.started&&r.game!==lastGame&&!host){begin(r);return}}catch(e){}setTimeout(tick,2000)};tick()};
+let luT=0;const luPoll=()=>{clearTimeout(luT);if(RUN.mode!=='lineup')return;const code=RUN.code,n=RUN.rounds;luState(code).then(r=>{if(RUN.mode!=='lineup'||RUN.code!==code)return;const ps=((r&&r.players)||[]).slice().sort((x,y)=>x.gone-y.gone);const html=luBoard(ps,luPid(),n);
+  let e=$('#lub');if(!e&&$('#game').classList.contains('show')&&st.res.length<n){const mast=$('#page .mast');if(mast){mast.insertAdjacentHTML('afterend','<div id="lub" class="lub mini-lub"></div>');e=$('#lub')}}if(e)e.innerHTML=html;const waiting=luGateCheck(ps);
+  const f=$('#lustand');if(f){f.innerHTML=html;const live=ps.filter(p=>!p.gone);const all=live.length&&live.every(p=>p.done>=n);const w=ps.find(p=>!p.gone)||ps[0];
+   $('#luwait').textContent=all?(live.length<2&&ps.length<2?'Solo run complete.':w.pid===luPid()?'You top the Line-Up! 🔎':`${w.name} tops the Line-Up.`):`Waiting for ${live.filter(p=>p.done<n).length} still playing…`;
+   const ag=$('#again');if(ag)ag.textContent=RUN.host?'Play again with this room':(r&&r.game!==RUN.game?'Join the next round':'Play again with this room');if(all)return 'stop'}}).catch(()=>{}).then(x=>{if(x!=='stop'&&RUN.mode==='lineup'&&RUN.code===code&&!RUN.luOff)luT=setTimeout(luPoll,$('#next[data-wait]')?1500:3000)})};
 const luSend=()=>{if(RUN.mode==='lineup')sb('rpc/lu_score',{p_code:RUN.code,p_pid:luPid(),p_done:st.res.length,p_points:total()}).catch(()=>{}).then(luPoll)};
+const luLeave=()=>{if(RUN.mode==='lineup'&&st.res.length<RUN.rounds)sb('rpc/lu_leave',{p_code:RUN.code,p_pid:luPid()}).catch(()=>{})};
+const luAgain=async()=>{const {code,host,game}=RUN;backToDesk();try{if(host)await sb('rpc/lu_again',{p_code:code,p_pid:luPid(),p_seed:luSeed()});else await sb('rpc/lu_join',{p_code:code,p_pid:luPid(),p_name:store.get('name','Detective')});luLobby(code,host,host?game+1:game)}catch(e){toast('Couldn’t reach the Line-Up desk')}};
+addEventListener('pagehide',luLeave);
+const luGate=()=>{const b=$('#next');if(!b)return;b.disabled=true;b.dataset.wait=1;b.textContent='Waiting for the other detectives…'};
+const luGateCheck=ps=>{const b=$('#next');if(!b||!b.dataset.wait)return false;const k=ps.filter(p=>!p.gone&&p.done<st.res.length).length;
+ if(k>0){b.textContent=`Waiting for ${k} detective${k>1?'s':''}…`;return true}
+ delete b.dataset.wait;b.disabled=false;let t=3;b.textContent=`Next round in ${t}…`;const iv=setInterval(()=>{if(!b.isConnected){clearInterval(iv);return}t--;if(t>0)b.textContent=`Next round in ${t}…`;else{clearInterval(iv);b.click()}},1000);return false};
+setInterval(()=>{if(RUN.mode!=='lineup'||RUN.luOff||!$('#game').classList.contains('show'))return;let e=$('#lutime');
+ if(cur.done||!cur.ready){if(e&&cur.done)e.remove();return}if(!cur.luT0)cur.luT0=Date.now();const left=Math.max(0,180-Math.floor((Date.now()-cur.luT0)/1000));
+ if(!e){const mast=$('#page .mast');if(!mast)return;mast.insertAdjacentHTML('afterend','<div id="lutime" class="lutime"></div>');e=$('#lutime')}
+ e.textContent=`⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} left this round`;e.classList.toggle('low',left<=20);if(left<=0)finish(-1)},1000);
 const pro=()=>modal(`<h2>Magnify Pro<button data-x aria-label="Close">✕</button></h2><div class="kick">Coming soon</div><p style="font:400 15px/1.5 Inter">No ads, every Case Files pack, and early disguises. Purchases aren’t open in this version.</p><button class="btn" data-x style="width:100%;padding:14px">Got it</button>`);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=[...document.querySelectorAll('.modal')].pop();if(m)m.remove()}});
 const ACT={free:freePick,archive,files,agency,lineup,pro};
