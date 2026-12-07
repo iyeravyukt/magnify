@@ -4,7 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Magnify: a daily detective game. Guess the zoomed-in picture in as few looks as possible.">
-<title>Magnify Demo</title>
+<meta name="theme-color" content="#2a180e">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Magnify">
+<meta property="og:title" content="Magnify: the daily detective game">
+<meta property="og:description" content="One close-up. Six looks. Can you name it?">
+<meta property="og:image" content="https://avyuktiyer.com/magnify/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<title>Magnify</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Courier+Prime:wght@400;700&family=Special+Elite&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -227,7 +238,7 @@ body.panic #guess{border-color:var(--red)}
 .sh{font:700 15px/1 "Playfair Display",serif;margin:20px 0 2px;color:var(--ink)}
 .sback{background:none;border:0;padding:0;font:400 15px "Special Elite",monospace;color:var(--muted);cursor:pointer;margin:-4px 0 12px}
 .sback:hover{color:var(--ink)}
-.sfoot{display:flex;justify-content:center;gap:18px;margin-top:18px;font-size:13px}.sfoot button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit}
+.sfoot{display:flex;justify-content:center;gap:18px;margin-top:18px;font-size:13px}.sfoot a{color:var(--muted)}.sfoot button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit}
 body.lowp .paper,body.lowp #lamp,body.lowp #steam path,body.lowp .cta,body.lowp .tail,body.lowp .live::before,body.lowp .front .open{animation:none!important}
 body.lowp .mote{display:none}
 body.cb{--muted:#3d3832;--line:#9c958a}body.cb .clues div,body.cb .msg,body.cb #msg{color:#111}
@@ -470,7 +481,7 @@ const LENS=`<svg id="sweep" viewBox="0 0 120 150"><rect x="52" y="98" width="16"
 const countUp=(from,to)=>{const e=$('#pts');if(!e)return;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/700);e.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
 const renderCase=()=>{const c=RUN.cases[st.i];cur={step:0,marks:Array(6).fill(''),tries:[],done:false,ready:false};document.body.classList.remove('panic');saveDay(st.i);
  $('#page').className='page';
- $('#page').innerHTML=`<div class="mast"><b>The Magnify Gazette</b><span>${RUN.label}<br>Case ${st.i+1}${RUN.endless?' · endless':' of '+N()}</span><button class="x" id="close" aria-label="Back to desk">✕</button></div>
+ $('#page').innerHTML=`<div class="mast"><b>The Magnify Gazette</b><span>${RUN.label}<br>Case ${st.i+1}${RUN.endless?' · endless':' of '+N()}</span><button class="x" id="gmenu" aria-label="Menu" style="margin-left:6px">☰</button><button class="x" id="close" aria-label="Back to desk">✕</button></div>
  <div class="hud" id="hud">${hud()}</div>
  <div class="cgrid"><div class="lcol">
  <div class="cat"><span>Category</span><em>${c.cat}</em></div>
@@ -486,7 +497,7 @@ const renderCase=()=>{const c=RUN.cases[st.i];cur={step:0,marks:Array(6).fill(''
  </div></div>
  <div class="adslot">Ad space (placeholder)</div>`;
  $('#art').style.transform=`scale(${ZOOM[0]})`;
- $('#close').onclick=()=>{if(RUN.endless&&st.res.length)miniReport();else backToDesk()};if(RUN.endless&&!RUN.pending){RUN.pending=RUN.more();prep([RUN.pending])}$('#skip').onclick=()=>{if(cur.ready)miss(null)};
+ $('#gmenu').onclick=()=>$('#bMenu').click();$('#close').onclick=()=>{if(RUN.endless&&st.res.length)miniReport();else backToDesk()};if(RUN.endless&&!RUN.pending){RUN.pending=RUN.more();prep([RUN.pending])}$('#skip').onclick=()=>{if(cur.ready)miss(null)};
  const inp=$('#guess'),list=$('#ac');let sel=-1,opts=[];
  cur.start=()=>{if(cur.started)return;cur.started=true;let n=3;const p=$('#cdp');if(p)p.innerHTML='first look in <b>3</b>';
   const cdt=setInterval(()=>{n--;beep(880,.05,'square',.02);if(n>0){const b=$('#cdp b');if(b)b.textContent=n}else{clearInterval(cdt);const p=$('#cdp');if(p)p.remove();$('#art').classList.remove('blur');cur.ready=true;inp.disabled=false;inp.focus({preventScroll:true});say('What do you make of it?');const sv=store.get('cur',null);if(RUN.mode==='daily'&&sv&&sv.no===caseNo&&sv.i===st.i&&sv.step>0){Object.assign(cur,{step:sv.step,marks:sv.marks,tries:sv.tries});$('#art').style.transform=`scale(${ZOOM[cur.step]})`;if(cur.step>=2&&c.clues[0])addClue(c.clues[0]);if(cur.step>=4&&c.clues[1])addClue(c.clues[1]);if(cur.step===5)document.body.classList.add('panic');upd();say('Picking up where we left off.')}}},reduce?1:900)};
@@ -566,7 +577,7 @@ const report=()=>{document.body.classList.remove('panic');$('#page').className='
  <div class="card"><h3>Got a case idea?</h3><p>Suggest a landmark, object or category for a future day.</p><form class="sub2" id="idea"><input id="ideaIn" placeholder="e.g. Lighthouses"><button class="btn">Submit</button></form></div>
  <div class="card"><h3>How was today’s case?</h3><p>1 = meh · 5 = great</p><div class="rate" id="rate">${[1,2,3,4,5].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div></div>
  <div class="pal"><span class="dm">${DOG}</span><span class="bub">${T>=220?'Woof! Top-tier work, partner.':T>=90?'Not bad. Same desk tomorrow?':'Rough day. Biscuit still believes in you.'}</span></div>
- <div class="foot">Found a bug? · Contact · Business inquiries · Privacy<br>Photos from Wikimedia Commons contributors, credited on each case.</div>`;
+ <div class="foot"><a href="contact.html" target="_blank">Found a bug?</a> · <a href="contact.html" target="_blank">Contact</a> · <a href="privacy.html" target="_blank">Privacy</a><br>Photos from Wikimedia Commons contributors, credited on each case.</div>`;
  $('#close').onclick=backToDesk;
  (store.get('sent',0)===caseNo?Promise.resolve():sb('scores',{day:caseNo,points:T}).then(()=>store.set('sent',caseNo))).catch(()=>{}).then(()=>sb('rpc/day_stats',{p_day:caseNo})).then(rows=>{const N=rows.reduce((a,r)=>a+ +r.n,0),below=rows.filter(r=>r.points<T).reduce((a,r)=>a+ +r.n,0);const b=$('#rbetter');if(!b)return;
   if(N>=10){$('#rcurve').innerHTML=curve(T);b.textContent=`Sharper than ${Math.round(below/N*100)}% of today’s ${fmt(N)} detectives.`}else b.textContent='You’re one of today’s first detectives. Check back later to see where you rank.'}).catch(()=>{});
@@ -672,7 +683,7 @@ $('#bMenu').onclick=()=>{const m=modal(`<h2>Menu<button data-x aria-label="Close
 const faq=()=>modal(`<h2>How to Play<button data-x aria-label="Close">✕</button></h2><div class="kick">Three cases a day. Same for everyone.</div>
  <p>Each case starts as an extreme close-up. Guess what it is from the list. Every wrong guess or skip zooms out, and look 6 shows the whole picture.</p>
  <p><b>Ranks:</b> ${RANKS.map((r,i)=>`${i+1} look${i?'s':''} = ${r}`).join(' · ')}. Miss all six and the case goes cold.</p><p>Come back daily to keep your streak and unlock disguises.</p>`);
-$('#bSet').onclick=()=>{const m=modal(`<h2>Settings<button data-x aria-label="Close">✕</button></h2><button class="sback" id="sBack">← Back to Menu</button><div class="srow"><div><b id="l_sound">Sound Effects</b><span>Stamps, page flips and typewriter clicks.</span></div><button class="sw" role="switch" data-o="sound" aria-labelledby="l_sound"></button></div><div class="srow"><div><b id="l_lowp">Low-Power Mode</b><span>Lighter graphics and fewer background animations.</span></div><button class="sw" role="switch" data-o="lowp" aria-labelledby="l_lowp"></button></div><div class="srow"><div><b id="l_cb">Colorblind Mode</b><span>Darker text and more clearly separated rank colors.</span></div><button class="sw" role="switch" data-o="cb" aria-labelledby="l_cb"></button></div><div class="srow"><div><b id="l_corr">Answer Corrections</b><span>Preview the corrected answer before it counts. Off accepts it right away.</span></div><button class="sw" role="switch" data-o="corr" aria-labelledby="l_corr"></button></div><div class="srow"><div><b id="l_clear">Clear Rejected Guesses</b><span>Empty the answer box after a wrong guess.</span></div><button class="sw" role="switch" data-o="clear" aria-labelledby="l_clear"></button></div><div class="srow"><div><b id="l_link">Share Link</b><span>Add a Magnify link under shared results.</span></div><button class="sw" role="switch" data-o="link" aria-labelledby="l_link"></button></div><div class="sh">Account &amp; Purchases</div><div class="srow"><div><b>My Agency</b><span>Your profile, badges and purchases.</span></div><button class="btn ghost" data-soon="My Agency">Open →</button></div><div class="srow"><div><b>Restore Purchases</b><span>Unlocked on another device?</span></div><button class="btn ghost" data-soon="Restore">Restore</button></div><div class="srow"><div><b>Reset Stats &amp; Streak</b><span>Start your record over. This can’t be undone.</span></div><button class="btn ghost" id="sReset">Reset</button></div><div class="sfoot"><button data-soon="Privacy Policy">Privacy</button><button id="sFaq">FAQ</button><button data-soon="Contact">Contact</button></div>`);
+$('#bSet').onclick=()=>{const m=modal(`<h2>Settings<button data-x aria-label="Close">✕</button></h2><button class="sback" id="sBack">← Back to Menu</button><div class="srow"><div><b id="l_sound">Sound Effects</b><span>Stamps, page flips and typewriter clicks.</span></div><button class="sw" role="switch" data-o="sound" aria-labelledby="l_sound"></button></div><div class="srow"><div><b id="l_lowp">Low-Power Mode</b><span>Lighter graphics and fewer background animations.</span></div><button class="sw" role="switch" data-o="lowp" aria-labelledby="l_lowp"></button></div><div class="srow"><div><b id="l_cb">Colorblind Mode</b><span>Darker text and more clearly separated rank colors.</span></div><button class="sw" role="switch" data-o="cb" aria-labelledby="l_cb"></button></div><div class="srow"><div><b id="l_corr">Answer Corrections</b><span>Preview the corrected answer before it counts. Off accepts it right away.</span></div><button class="sw" role="switch" data-o="corr" aria-labelledby="l_corr"></button></div><div class="srow"><div><b id="l_clear">Clear Rejected Guesses</b><span>Empty the answer box after a wrong guess.</span></div><button class="sw" role="switch" data-o="clear" aria-labelledby="l_clear"></button></div><div class="srow"><div><b id="l_link">Share Link</b><span>Add a Magnify link under shared results.</span></div><button class="sw" role="switch" data-o="link" aria-labelledby="l_link"></button></div><div class="sh">Account &amp; Purchases</div><div class="srow"><div><b>My Agency</b><span>Your profile, badges and purchases.</span></div><button class="btn ghost" data-soon="My Agency">Open →</button></div><div class="srow"><div><b>Restore Purchases</b><span>Unlocked on another device?</span></div><button class="btn ghost" data-soon="Restore">Restore</button></div><div class="srow"><div><b>Reset Stats &amp; Streak</b><span>Start your record over. This can’t be undone.</span></div><button class="btn ghost" id="sReset">Reset</button></div><div class="sfoot"><a href="privacy.html" target="_blank">Privacy</a><button id="sFaq">FAQ</button><a href="contact.html" target="_blank">Contact</a></div>`);
  const get=o=>o==='sound'?soundOn:OPT[o];
  m.querySelectorAll('.sw').forEach(b=>{b.setAttribute('aria-checked',get(b.dataset.o));b.onclick=()=>{const o=b.dataset.o,v=!get(o);b.setAttribute('aria-checked',v);
   if(o==='sound'){soundOn=v;store.set('sound',v);setSoundIcon()}else{OPT[o]=v;store.set('opt',OPT);applyOpt()}beep(v?660:440,.05,'sine',.03)}});
