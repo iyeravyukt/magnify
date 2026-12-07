@@ -262,6 +262,7 @@ body.cb{--muted:#3d3832;--line:#9c958a}body.cb .clues div,body.cb .msg,body.cb #
 .lup.me{border-color:var(--ink);background:var(--paper2)}
 .lup.out{opacity:.45;text-decoration:line-through}
 .lurange{width:100%;accent-color:var(--ink)}
+.lunext{border:2px dashed var(--line);border-radius:3px;padding:14px;text-align:center;font:700 15px Inter;color:var(--ink)}
 .lutime{font:700 13px Inter;text-align:center;margin:6px 0 0;color:var(--muted)}
 .lutime.low{color:var(--red)}
 .mini-lub{margin:6px 0 0;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
@@ -303,6 +304,7 @@ body.cb{--muted:#3d3832;--line:#9c958a}body.cb .clues div,body.cb .msg,body.cb #
 {
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem('mag_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mag_'+k,JSON.stringify(v))}catch(e){}}};
+const BUILD='6b358065ead0',Q0=location.search;const verCheck=()=>{if(BUILD.startsWith('__'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===BUILD||!/^[0-9a-f]{8,}$/.test(v))return;let n=0;try{n=+sessionStorage.getItem('mag_rl')||0;sessionStorage.setItem('mag_rl',n+1)}catch(e){}if(n<3){const u=new URL(location.origin+location.pathname+Q0);u.searchParams.set('v',v);location.replace(u)}}).catch(()=>{})};verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RUN.mode!=='lineup')verCheck()});
 if(/[?&]replay\b/.test(location.search)){['day','cur'].forEach(k=>{try{localStorage.removeItem('mag_'+k)}catch(e){}});history.replaceState(null,'',location.pathname)}
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
 
@@ -723,15 +725,15 @@ let luT=0;const luPoll=()=>{clearTimeout(luT);if(RUN.mode!=='lineup'||RUN.luOff)
   RUN.round=r.round;RUN.roundAt=r.round_at;const ps=luSort(r.players),html=luBoard(ps,luPid(),n);
   let e=$('#lub');if(!e&&!f&&$('#game').classList.contains('show')){const mast=$('#page .mast');if(mast){mast.insertAdjacentHTML('afterend','<div id="lub" class="lub mini-lub"></div>');e=$('#lub')}}if(e)e.innerHTML=html;
   if(!f&&r.round>st.i+1&&!cur.done&&cur.ready)finish(-1);
-  const b=$('#next');if(b&&b.dataset.wait&&!b.dataset.go){if(r.round>st.res.length){b.dataset.go=1;let t=3;const lab=()=>b.textContent=st.i<N()-1?`Next round in ${t}…`:`Final standings in ${t}…`;lab();const iv=setInterval(()=>{if(!b.isConnected){clearInterval(iv);return}t--;if(t>0)lab();else{clearInterval(iv);b.onclick()}},1000)}
-   else{const k=ps.filter(p=>!p.gone&&p.done<st.res.length).length;b.textContent=k?`Waiting for ${k} detective${k>1?'s':''}…`:'Waiting for the other detectives…'}}
+  const b=$('#next'),L=$('#lunext');if(b&&L&&b.dataset.wait&&!b.dataset.go){if(r.round>st.res.length){b.dataset.go=1;let t=3;const lab=()=>L.textContent=st.i<N()-1?`Next round in ${t}…`:`Final standings in ${t}…`;lab();const iv=setInterval(()=>{if(!b.isConnected){clearInterval(iv);return}t--;if(t>0)lab();else{clearInterval(iv);b.onclick()}},1000)}
+   else{const k=ps.filter(p=>!p.gone&&p.done<st.res.length).length;L.textContent=k?`Waiting for ${k} detective${k>1?'s':''} to finish…`:'Waiting for the other detectives…'}}
   if(f){f.innerHTML=html;const all=r.round>n,live=ps.filter(p=>!p.gone),w=live[0]||ps[0];$('#luwait').textContent=all?(live.length<2&&ps.length<2?'Solo run complete.':w.pid===luPid()?'You top the Line-Up! 🔎':`${w.name} tops the Line-Up.`):`Waiting for ${live.filter(p=>p.done<n).length} still playing…`}
  }).catch(()=>{}).then(()=>{if(RUN.mode==='lineup'&&RUN.code===code&&RUN.game===game&&!RUN.luOff)luT=setTimeout(luPoll,$('#lustand')?4000:1500)})};
 const luSend=()=>{if(RUN.mode==='lineup')sb('rpc/lu_score',{p_code:RUN.code,p_pid:luPid(),p_done:st.res.length,p_points:total()}).catch(()=>{}).then(luPoll)};
 const luLeave=()=>{if(RUN.mode==='lineup'&&!RUN.luOff&&st.res.length<RUN.rounds)sb('rpc/lu_leave',{p_code:RUN.code,p_pid:luPid()}).catch(()=>{})};
 const luAgain=async()=>{const {code,game}=RUN;backToDesk();try{await sb('rpc/lu_again',{p_code:code,p_pid:luPid(),p_seed:luSeed(),p_game:game});await sb('rpc/lu_join',{p_code:code,p_pid:luPid(),p_name:store.get('name','Detective')});luLobby(code,game)}catch(e){toast('Couldn’t reach the Line-Up desk')}};
 addEventListener('pagehide',luLeave);
-const luGate=()=>{const b=$('#next');if(!b)return;b.disabled=true;b.dataset.wait=1;b.textContent='Waiting for the other detectives…';luPoll()};
+const luGate=()=>{const b=$('#next');if(!b)return;b.disabled=true;b.dataset.wait=1;b.hidden=true;b.insertAdjacentHTML('afterend','<div id="lunext" class="lunext" role="status">Waiting for the other detectives…</div>');luPoll()};
 setInterval(()=>{if(RUN.mode!=='lineup'||RUN.luOff||!RUN.roundAt||!$('#game').classList.contains('show'))return;let e=$('#lutime');
  if(cur.done||!cur.ready||RUN.round!==st.i+1){if(e&&cur.done)e.remove();return}const left=Math.max(0,Math.min(LU_MS/1000,Math.ceil((RUN.roundAt+LU_LEAD+LU_MS-luNow())/1000)));
  if(!e){const mast=$('#page .mast');if(!mast)return;mast.insertAdjacentHTML('afterend','<div id="lutime" class="lutime"></div>');e=$('#lutime')}
