@@ -255,6 +255,13 @@ body.cb{--muted:#3d3832;--line:#9c958a}body.cb .clues div,body.cb .msg,body.cb #
 @media(max-width:899px){#after .fact{margin-bottom:64px}}
 #art img,.mini img{width:100%;height:100%;object-fit:cover;display:block;user-select:none}#art.blur img{filter:blur(12px)}
 .fact a{color:var(--muted)}.credit{display:block;margin-top:4px;font-size:11px;color:var(--muted)}
+.lucode{font:900 54px/1 "Playfair Display",serif;letter-spacing:.15em;text-align:center;margin:4px 0 12px}
+.lub{display:grid;gap:4px}
+.lup{display:grid;grid-template-columns:22px 1fr auto auto;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:3px;background:#fff;font:400 14px Inter}
+#luP .lup{grid-template-columns:1fr}
+.lup.me{border-color:var(--ink);background:var(--paper2)}
+.mini-lub{margin:6px 0 0;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.mini-lub .lup{padding:3px 6px;font-size:12px;gap:6px}
 .fpq{width:100%;margin:12px 0 8px;padding:10px;border:2px solid var(--ink);border-radius:3px;font:400 15px "Special Elite",monospace;background:#fff;color:var(--ink)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font:600 12px Inter;color:var(--ink)}.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .fpl{display:grid;gap:6px;max-height:46svh;overflow:auto;margin-top:6px}.fpi{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;padding:10px 12px;border:1px solid var(--line);background:#fbf9f4;border-radius:4px;color:var(--ink)}.fpi:hover{border-color:var(--ink)}.fpi b{font:400 15px "Special Elite",monospace}.fpi span{font:400 12px Inter;color:var(--muted);white-space:nowrap}
@@ -278,7 +285,7 @@ body.cb{--muted:#3d3832;--line:#9c958a}body.cb .clues div,body.cb .msg,body.cb #
     <div id="title"><svg id="lens" viewBox="0 0 120 150"><defs><radialGradient id="gl" cx=".35" cy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#cfe6ff" stop-opacity=".08"/></radialGradient></defs><rect x="52" y="98" width="16" height="50" rx="6" fill="#4a2c1a" transform="rotate(-28 60 100)"/><circle cx="56" cy="56" r="46" fill="url(#gl)"/><circle id="rim" cx="56" cy="56" r="46" fill="none" stroke="#c9a24a" stroke-width="9"/><path d="M28 40a32 32 0 0 1 22-18" stroke="#fff" stroke-opacity=".6" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div>
     <div class="sub">THE DAILY CASE</div>
     <div class="rules">3 cases · 6 looks each · the fewer looks you need, the higher your rank</div>
-    <button class="lineup" data-act="lineup" style="cursor:pointer;font:inherit"><span class="tg">BETA · SOON</span><span>Line-Up: live cases with friends</span><span class="live" id="live" hidden></span></button>
+    <button class="lineup" data-act="lineup" style="cursor:pointer;font:inherit"><span class="tg">NEW</span><span>Line-Up: live cases with friends</span><span class="live" id="live" hidden></span></button>
     <button class="cta" id="begin">Begin Sleuthing</button>
     <div class="pills"><button class="pill" data-act="archive">Case Archive</button><button class="pill" data-act="files">Case Files</button><button class="pill" data-act="free">Free Play</button></div>
     <div class="meta" id="caseNo"></div>
@@ -292,6 +299,7 @@ body.cb{--muted:#3d3832;--line:#9c958a}body.cb .clues div,body.cb .msg,body.cb #
 {
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem('mag_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mag_'+k,JSON.stringify(v))}catch(e){}}};
+if(/[?&]replay\b/.test(location.search)){['day','cur'].forEach(k=>{try{localStorage.removeItem('mag_'+k)}catch(e){}});history.replaceState(null,'',location.pathname)}
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
 
 /* ---------- sound ---------- */
@@ -457,7 +465,7 @@ const diveInto=(cb)=>{const ps=[...desk.querySelectorAll('.paper')];const p=ps[2
  desk.classList.add('diving');setTimeout(()=>{p.classList.add('lift');beep(330,.2,'sine',.04)},350);
  setTimeout(()=>{const r=p.getBoundingClientRect();desk.style.transformOrigin=`${r.left+r.width/2}px ${r.top+r.height/2}px`;beep(262,.5,'sine',.04);desk.style.transform='scale(5)';desk.style.opacity=.15},1050);
  setTimeout(()=>{cb();p.classList.remove('lift');desk.classList.remove('diving');desk.style.transition='none';desk.style.transform='';desk.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>desk.style.transition=''))},3000)};
-const backToDesk=()=>{document.body.classList.remove('panic');$('#game').classList.remove('show');$('#home').style.opacity=1;$('#home').style.pointerEvents='';homeState()};
+const backToDesk=()=>{RUN.luOff=1;document.body.classList.remove('panic');$('#game').classList.remove('show');$('#home').style.opacity=1;$('#home').style.pointerEvents='';homeState()};
 
 /* ---------- ranks, facts, sample crowd data ---------- */
 const RK=[{c:'#94690f',q:'You barely needed the glass.'},{c:'#2f7d4f',q:'Sharp eyes. Very sharp.'},{c:'#2c5d8a',q:'Solid police work.'},{c:'#7a4fa0',q:'Got there with good legwork.'},{c:'#b8632a',q:'Every great detective starts somewhere.'},{c:'#6b645a',q:'You saw it… eventually.'}];
@@ -536,7 +544,7 @@ const finish=k=>{cur.done=true;document.body.classList.remove('panic');if(k<0)up
  $('#gf').hidden=true;$('#skiprow').hidden=true;const lk=$('#lk');if(lk)lk.textContent='Full picture';
  const before=total();
  const s=$('#stamp');s.className=k<0?'cold':'';s.style.borderColor=s.style.color=k<0?'':rc(k);s.innerHTML=k<0?`Case gone cold<small>It was the ${c.a}</small>`:`Solved<small>${RANKS[k]} · look ${k+1} of 6</small>`;
- st.res.push({k,marks:cur.marks.slice(),cat:c.cat,a:c.a,art:c.art,img:c.img,dist:c.dist});{const t=store.get('ranks',[0,0,0,0,0,0,0]);t[k+1]++;store.set('ranks',t)}saveDay(st.i+1);
+ st.res.push({k,marks:cur.marks.slice(),cat:c.cat,a:c.a,art:c.art,img:c.img,dist:c.dist});{const t=store.get('ranks',[0,0,0,0,0,0,0]);t[k+1]++;store.set('ranks',t)}saveDay(st.i+1);luSend();
  setTimeout(()=>{s.classList.add('on');thud();upd(true);$('#frame').classList.add('shake');if(k>=0)[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.18,'sine',.05),120+i*110));$('#hud').innerHTML=hud();countUp(before,total());say(k<0?'Shake it off. The next one’s ours.':BQ[k])},500);
  {const key=itemKey(c);sb('plays',{day:RUN.mode==='daily'?caseNo:0,item:key,look:k<0?0:k+1}).catch(()=>{}).then(()=>itemStats([key])).then(S=>{const e=$('#cstat');if(!e)return;const d=S&&S[key],n=d?d.reduce((a,b)=>a+b,0):0;if(!S){e.textContent='';return}
   if(n<10){e.textContent=n<=1?'You’re the first detective on this case.':`You’re one of the first ${n} detectives on this case.`;return}const cum=k<0?d[6]:d.slice(0,k+1).reduce((a,b)=>a+b,0);e.textContent=k<0?`${Math.round(cum/n*100)}% of detectives missed this one too.`:`${Math.round(cum/n*100)}% of detectives cracked it by look ${k+1}.`})}
@@ -578,7 +586,7 @@ const report=()=>{document.body.classList.remove('panic');$('#page').className='
  <div class="sec"><span>Logbook</span><span id="cd"></span></div>
  <div class="stats"><div><b>${stats.streak}</b><span>Streak</span></div><div><b>${stats.played}</b><span>Played</span></div><div><b>${Math.round((stats.sum||T)/stats.played)}</b><span>Avg points</span></div><div><b>${stats.top||T}</b><span>Best</span></div></div>
  <div class="adslot ad2">Ad space 300×250 (placeholder)</div>
- <div class="card"><div class="row"><span class="lineup" style="padding:0;border:0;background:none"><span class="tg">BETA · SOON</span></span></div><h3>Line-Up</h3><p>Pass the magnifier with friends. Name the picture before the fuse burns out.</p><button class="btn" data-act="lineup">Learn more</button></div>
+ <div class="card"><div class="row"><span class="lineup" style="padding:0;border:0;background:none"><span class="tg">NEW</span></span></div><h3>Line-Up</h3><p>Same five photos for you and your friends. Most points wins.</p><button class="btn" data-act="lineup">Start or join</button></div>
  <div class="card"><h3>Got a case idea?</h3><p>Suggest a landmark, object or category for a future day.</p><form class="sub2" id="idea"><input id="ideaIn" placeholder="e.g. Lighthouses"><button class="btn">Submit</button></form></div>
  <div class="card"><h3>How was today’s case?</h3><p>1 = meh · 5 = great</p><div class="rate" id="rate">${[1,2,3,4,5].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div></div>
  <div class="pal"><span class="dm">${DOG}</span><span class="bub">${T>=220?'Woof! Top-tier work, partner.':T>=90?'Not bad. Same desk tomorrow?':'Rough day. Biscuit still believes in you.'}</span></div>
@@ -650,11 +658,12 @@ const miniReport=()=>{document.body.classList.remove('panic');$('#page').classNa
  $('#page').innerHTML=`<div class="mast"><b>Case Closed</b><span>${RUN.label}<br>${st.res.filter(r=>r.k>=0).length} of ${RUN.endless?st.res.length:N()} solved</span><button class="x" id="close" aria-label="Back to desk">✕</button></div>
  <div class="big"><b>${T}</b><span>of ${max} points</span></div>
  <div>${st.res.map(r=>`<div class="rline"><div class="mini">${artOf(r)}</div><div><b>${r.a}</b><br><span>${r.cat}</span></div><div class="rk" style="color:${rc(r.k)}">${r.k<0?'Cold Case':RANKS[r.k]}<br>+${r.k<0?0:PTS[r.k]}</div></div>`).join('')}</div>
- <button class="bigbtn b1" id="again">${RUN.mode==='free'?'Play again ∞':RUN.mode==='pack'?'Replay this pack':'Back to the archive'}</button>
+ ${RUN.mode==='lineup'?`<div class="sec"><span>Line-Up standings</span><span>Room ${RUN.code}</span></div><div id="lustand" class="lub"></div><p class="note" id="luwait" style="margin:8px 0">Checking the standings…</p>`:''}
+ <button class="bigbtn b1" id="again">${RUN.mode==='free'?'Play again ∞':RUN.mode==='pack'?'Replay this pack':RUN.mode==='lineup'?'New Line-Up':'Back to the archive'}</button>
  <button class="bigbtn b2" id="desk2">Back to the desk</button>
  <div class="note">Practice cases don’t change your daily streak.</div>`;
  $('#close').onclick=$('#desk2').onclick=backToDesk;
- $('#again').onclick=()=>{if(RUN.mode==='free')(RUN.ci!=null?freeCat(RUN.ci):freePlay());else if(RUN.mode==='pack')playPack(RUN.pack);else{backToDesk();archive()}}};
+ $('#again').onclick=()=>{if(RUN.mode==='free')(RUN.ci!=null?freeCat(RUN.ci):freePlay());else if(RUN.mode==='pack')playPack(RUN.pack);else if(RUN.mode==='lineup'){backToDesk();lineup()}else{backToDesk();archive()}};if(RUN.mode==='lineup')luPoll()};
 const agency=()=>{const s=store.get('stats',{played:0,streak:0,best:0,solved:0,sum:0,top:0}),t=store.get('ranks',[0,0,0,0,0,0,0]),f=store.get('free',{rounds:0,pts:0,best:0}),a=store.get('arch',{}),p=store.get('packs',{}),mx=Math.max(1,...t),next=DIS.find(x=>x[2]>s.streak);
  modal(`<h2>My Agency<button data-x aria-label="Close">✕</button></h2><div class="kick">Your detective record, saved on this device.</div>
  <div class="stats"><div><b>${s.streak}</b><span>Streak</span></div><div><b>${s.best}</b><span>Best streak</span></div><div><b>${s.played}</b><span>Days played</span></div><div><b>${s.top||0}</b><span>Best day</span></div></div>
@@ -665,9 +674,36 @@ const agency=()=>{const s=store.get('stats',{played:0,streak:0,best:0,solved:0,s
  <div class="sec"><span>Next disguise</span><span></span></div>
  <p style="margin:8px 0;font:400 14px Inter">${next?`<b>${next[0]}</b> unlocks at a ${next[2]}-day streak. ${next[2]-s.streak} to go.`:'Every disguise unlocked. Legendary.'}</p>
  <div class="card"><h3>Agency Account</h3><p>Sync your record across devices and add friends for Line-Up.</p><button class="btn" data-soon="Accounts">Notify me</button></div>`)};
-const lineup=()=>modal(`<h2>Line-Up<button data-x aria-label="Close">✕</button></h2><div class="kick">Party mode · in development</div>
- <ol class="howto" style="margin:0;padding-left:20px;display:grid;gap:8px;font:400 15px/1.45 Inter"><li>Start a room and share the code with friends.</li><li>Everyone sees the same close-up at the same time.</li><li>First to name it wins the round. Fewer looks, more points.</li></ol>
- <div class="card" style="margin-top:14px"><h3>Not open yet</h3><p>Line-Up needs live servers, so it will arrive in a later version. Daily, Free Play, Archive and Case Files work now.</p><button class="btn" data-x>Got it</button></div>`);
+const LUC=5,luPid=()=>{let p=store.get('pid','');if(!p){p=Math.random().toString(36).slice(2,10);store.set('pid',p)}return p};
+const luCases=seed=>{const r=rng(seed);r();r();return Array.from({length:LUC},(_,i)=>{const sl=DSLOTS[i%3],cat=sl[Math.floor(r()*sl.length)];return photoCase(cat,cat.items[Math.floor(r()*Math.min(8,cat.items.length))],r)})};
+const luState=code=>sb('rpc/lu_state',{p_code:code});
+const luBoard=(ps,me)=>(ps||[]).map((p,i)=>`<div class="lup${p.pid===me?' me':''}"><span>${i+1}</span><b>${esc(p.name)}</b><span>${p.done}/${LUC}</span><b>${p.points}</b></div>`).join('');
+const lineup=pre=>{const code0=typeof pre==='string'?pre.toUpperCase():'';const m=modal(`<h2>Line-Up<button data-x aria-label="Close">✕</button></h2><div class="kick">Same ${LUC} cases for everyone. Most points wins.</div>
+ <ol class="howto" style="margin:0 0 12px;padding-left:20px;display:grid;gap:6px;font:400 14px/1.45 Inter"><li>Start a room and send the invite link.</li><li>When the host starts, everyone gets the same ${LUC} photos.</li><li>Fewer looks, more points. Watch the live standings.</li></ol>
+ <input id="luN" class="fpq" maxlength="16" placeholder="Your detective name" value="${esc(store.get('name',''))}" aria-label="Your name">
+ <button class="btn" id="luNew" style="width:100%;padding:14px">Start a room</button>
+ <div style="display:flex;gap:8px;margin-top:10px"><input id="luC" class="fpq" style="margin:0;text-transform:uppercase" maxlength="4" placeholder="Code" value="${esc(code0)}" aria-label="Room code"><button class="btn" id="luJ">Join</button></div>
+ <p class="note" id="luM" style="margin-top:10px"></p>`);
+ const name=()=>{const n=m.querySelector('#luN').value.trim().slice(0,16);if(!n){m.querySelector('#luM').textContent='Add your detective name first.';m.querySelector('#luN').focus();return null}store.set('name',n);return n};
+ const fail=()=>{m.querySelector('#luM').textContent='Couldn’t reach the Line-Up desk. Check your connection and try again.'};
+ m.querySelector('#luNew').onclick=async()=>{const n=name();if(!n)return;const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join(''),seed=1+Math.floor(Math.random()*2e9);
+  try{await sb('rpc/lu_create',{p_code:code,p_seed:seed,p_pid:luPid()});await sb('rpc/lu_join',{p_code:code,p_pid:luPid(),p_name:n});m.remove();luLobby(code,true)}catch(e){fail()}};
+ const join=async()=>{const n=name();if(!n)return;const code=m.querySelector('#luC').value.trim().toUpperCase();if(code.length!==4){m.querySelector('#luM').textContent='Room codes are 4 letters.';return}
+  try{const r=await sb('rpc/lu_join',{p_code:code,p_pid:luPid(),p_name:n});if(!r){m.querySelector('#luM').textContent=`No room ${code}. Check the code.`;return}m.remove();luLobby(code,false)}catch(e){fail()}};
+ m.querySelector('#luJ').onclick=join;m.querySelector('#luC').onkeydown=e=>{if(e.key==='Enter')join()};
+ if(code0&&store.get('name',''))m.querySelector('#luJ').focus()};
+const luLobby=(code,host)=>{const link=location.origin+location.pathname+'?room='+code;const m=modal(`<h2>Line-Up<button data-x aria-label="Close">✕</button></h2><div class="kick">Room code</div>
+ <div class="lucode">${code}</div><button class="btn" id="luL" style="width:100%;padding:12px;background:none;color:var(--ink)">Copy invite link</button>
+ <div class="sec" style="margin-top:14px"><span>Detectives in the room</span><span id="luCnt"></span></div><div id="luP" class="lub"></div>
+ ${host?`<button class="btn" id="luGo" style="width:100%;padding:14px;margin-top:12px">Start the Line-Up</button>`:`<p class="note" style="margin-top:12px">Waiting for the host to start…</p>`}`);
+ m.querySelector('#luL').onclick=()=>{const t=`Join my Magnify Line-Up! Room ${code}: ${link}`;(navigator.share&&matchMedia('(pointer:coarse)').matches?navigator.share({text:t}).catch(()=>{}):navigator.clipboard.writeText(t).then(()=>toast('Invite link copied'),()=>toast(link)))};
+ let seed=0,go=false;const begin=()=>{if(go)return;go=true;m.remove();startRun({mode:'lineup',code,cases:luCases(seed),label:'Line-Up '+code});luPoll()};
+ if(host)m.querySelector('#luGo').onclick=async()=>{try{await sb('rpc/lu_start',{p_code:code,p_pid:luPid()});const r=await luState(code);seed=r.seed;begin()}catch(e){toast('Couldn’t start. Try again.')}};
+ const tick=async()=>{if(!m.isConnected||go)return;try{const r=await luState(code);if(!r){m.remove();toast('That room has closed');return}seed=r.seed;const ps=r.players||[];m.querySelector('#luP').innerHTML=ps.map(p=>`<div class="lup${p.pid===luPid()?' me':''}"><b>${esc(p.name)}</b></div>`).join('');m.querySelector('#luCnt').textContent=ps.length;if(r.started&&!host){begin();return}}catch(e){}setTimeout(tick,2000)};tick()};
+let luT=0;const luPoll=()=>{clearTimeout(luT);if(RUN.mode!=='lineup')return;const code=RUN.code;luState(code).then(r=>{if(RUN.mode!=='lineup'||RUN.code!==code)return;const html=luBoard(r&&r.players,luPid());
+  let e=$('#lub');if(!e&&$('#game').classList.contains('show')){const mast=$('#page .mast');if(mast){mast.insertAdjacentHTML('afterend','<div id="lub" class="lub mini-lub"></div>');e=$('#lub')}}if(e)e.innerHTML=html;
+  const f=$('#lustand');if(f){f.innerHTML=html;const ps=(r&&r.players)||[];const all=ps.length&&ps.every(p=>p.done>=LUC);$('#luwait').textContent=all?(ps[0].pid===luPid()?'You top the Line-Up! 🔎':`${ps[0].name} tops the Line-Up.`):'Waiting for the others to finish…';if(all)return 'stop'}}).catch(()=>{}).then(x=>{if(x!=='stop'&&RUN.mode==='lineup'&&RUN.code===code&&!RUN.luOff)luT=setTimeout(luPoll,3000)})};
+const luSend=()=>{if(RUN.mode==='lineup')sb('rpc/lu_score',{p_code:RUN.code,p_pid:luPid(),p_done:st.res.length,p_points:total()}).catch(()=>{}).then(luPoll)};
 const pro=()=>modal(`<h2>Magnify Pro<button data-x aria-label="Close">✕</button></h2><div class="kick">Coming soon</div><p style="font:400 15px/1.5 Inter">No ads, every Case Files pack, and early disguises. Purchases aren’t open in this version.</p><button class="btn" data-x style="width:100%;padding:14px">Got it</button>`);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=[...document.querySelectorAll('.modal')].pop();if(m)m.remove()}});
 const ACT={free:freePick,archive,files,agency,lineup,pro};
@@ -678,7 +714,7 @@ const ico=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const modal=(h)=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet">${h}</div>`;m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))m.remove()};document.body.appendChild(m);m.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>toast(`${b.dataset.soon} is coming soon`));return m};
 $('#bMenu').onclick=()=>{const m=modal(`<h2>Menu<button data-x aria-label="Close">✕</button></h2><div class="kick">Open a file</div><div class="grid2">
  <button class="mi on" data-go="daily">${ico(I.daily)}Daily Case</button><button class="mi" data-act="free">${ico(I.inf)}Free Play</button>
- <button class="mi" data-act="lineup">${ico(I.line)}Line-Up<span class="tag">Soon</span><small>Live with friends</small></button><button class="mi" data-act="archive">${ico(I.arch)}Case Archive</button>
+ <button class="mi" data-act="lineup">${ico(I.line)}Line-Up<span class="tag">New</span><small>Live with friends</small></button><button class="mi" data-act="archive">${ico(I.arch)}Case Archive</button>
  <button class="mi" data-act="files">${ico(I.pack)}Case Files<small>Themed packs</small></button><button class="mi" data-act="agency">${ico(I.agency)}My Agency<small>Stats &amp; ranks</small></button>
  <button class="mi" data-go="set">${ico(I.set)}Settings</button><button class="mi" data-go="faq">${ico(I.faq)}How to Play</button></div>`);
  m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>toast(`${b.dataset.s} is coming soon`));
@@ -701,6 +737,7 @@ $('#bDis').onclick=()=>{const streak=store.get('stats',{streak:0}).streak,sel=st
  const m=modal(`<h2>Disguises<button data-x aria-label="Close">✕</button></h2><div class="kick">Unlock by keeping your streak. You're on ${streak} day${streak===1?'':'s'}.</div><div class="grid2">${DIS.map(([n,c,d],i)=>`<button class="mi ${i===sel?'on':''} ${streak<d?'lock':''}" data-i="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="${streak<d?'#888':c}" stroke-width="2.4"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L21 21"/></svg>${n}<small>${d?d+'-day streak':'Starter'}</small></button>`).join('')}</div>`);
  m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(streak<DIS[i][2]){toast(`Keep a ${DIS[i][2]}-day streak to unlock`);return}store.set('dis',i);applyDis();m.remove();toast(`${DIS[i][0]} equipped`)})};
 const applyDis=()=>{$('#rim').setAttribute('stroke',DIS[store.get('dis',0)][1])};applyDis();
+{const qr=new URLSearchParams(location.search).get('room');if(qr){history.replaceState(null,'',location.pathname);setTimeout(()=>lineup(qr),400)}}
 }
 </script>
 
