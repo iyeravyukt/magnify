@@ -418,11 +418,11 @@ const photoCase=(cat,it,r=Math.random)=>{const w=it.a.split(/\s+/).map(x=>x.repl
  return {cat:cat.c,g:cat.g,a:it.a,t:it.t,photo:1,list:groupList(cat.g),f:[35+Math.round(r()*30),35+Math.round(r()*30)],clues:[],dist:GDIST,cref:cat}};
 const IMGC={};
 const wiki=async t=>{if(t in IMGC)return IMGC[t];try{const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t.replace(/ /g,'_')));if(!r.ok)throw 0;const j=await r.json();if(j.type==='disambiguation'||(!j.originalimage&&!(typeof PHOTO_OVR!=='undefined'&&PHOTO_OVR[t])))throw 0;
- const OV=typeof PHOTO_OVR!=='undefined'&&PHOTO_OVR[t];const o=j.originalimage,th=j.thumbnail;let src=OV?'https://en.wikipedia.org/wiki/Special:FilePath/'+encodeURIComponent(OV)+'?width=1280':o.source;if(!OV&&o.width>1600&&th&&/\/\d+px-/.test(th.source))src=th.source.replace(/\/\d+px-/,'/1280px-');
- const file=OV||decodeURIComponent(o.source.split('/').pop());
+ const OV=typeof PHOTO_OVR!=='undefined'&&PHOTO_OVR[t];const o=j.originalimage,th=j.thumbnail;let src=OV?'https://en.wikipedia.org/wiki/Special:FilePath/'+encodeURIComponent(OV)+'?width=1920':o.source;if(!OV&&o.width>2400&&th&&/\/\d+px-/.test(th.source))src=th.source.replace(/\/\d+px-/,'/1920px-');
+ const file=OV||decodeURIComponent(o.source.split('/').pop().split('?')[0]);
  await new Promise((res,rej)=>{const im=new Image();im.onload=res;im.onerror=rej;im.src=src;setTimeout(rej,9000)});
  const ex=(j.extract||'').split(/(?<=[.!?])\s+/)[0];const rec=IMGC[t]={src,file,page:j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page,ex,credit:''};
- fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist|LicenseShortName&titles=File:'+encodeURIComponent(file)).then(r=>r.json()).then(k=>{const m=k.query.pages[0].imageinfo[0].extmetadata,d=document.createElement('div');d.innerHTML=(m.Artist&&m.Artist.value)||'';const who=d.textContent.trim().replace(/\s+/g,' ').slice(0,60);rec.credit=[who,m.LicenseShortName&&m.LicenseShortName.value].filter(Boolean).join(' · ')}).catch(()=>{});
+ rec.cp=fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist|LicenseShortName&titles=File:'+encodeURIComponent(file)).then(r=>r.json()).then(k=>{const m=k.query.pages[0].imageinfo[0].extmetadata,d=document.createElement('div');d.innerHTML=(m.Artist&&m.Artist.value)||'';const who=d.textContent.trim().replace(/\s+/g,' ').slice(0,60);rec.credit=[who,m.LicenseShortName&&m.LicenseShortName.value].filter(Boolean).join(' · ')}).catch(()=>{});
  return rec}catch(e){return IMGC[t]=null}};
 const prep=cases=>Promise.all(cases.map(async(c,idx)=>{if(!c.photo||c.img)return;
  const tried=new Set(),pool=[{a:c.a,t:c.t}].concat(shuf(c.cref.items.filter(x=>x.a!==c.a&&!cases.some(o=>o.a===x.a))));
@@ -430,7 +430,7 @@ const prep=cases=>Promise.all(cases.map(async(c,idx)=>{if(!c.photo||c.img)return
  const fb=PALL[(idx+caseNo)%PALL.length];Object.keys(c).forEach(k=>delete c[k]);Object.assign(c,fb)})).then(()=>cases);
 const artOf=c=>c.img?`<img src="${c.img}" alt="" draggable="false">`:ART[c.art];
 const esc=x=>String(x).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-const factOf=c=>c.fact?`${esc(c.fact)}${c.page?`<small class="credit">Photo: ${c.w&&c.w.credit?esc(c.w.credit)+', ':''}<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent((c.w&&c.w.file)||'')}" target="_blank" rel="noopener">Wikimedia</a> · <a href="${c.page}" target="_blank" rel="noopener">Read more</a></small>`:''}`:FACT[c.art];
+const factOf=c=>c.fact?`${esc(c.fact)}${c.page?`<small class="credit">Photo: <span id="cred">${c.w&&c.w.credit?esc(c.w.credit)+', ':''}</span><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent((c.w&&c.w.file)||'')}" target="_blank" rel="noopener">Wikimedia</a> · <a href="${c.page}" target="_blank" rel="noopener">Read more</a></small>`:''}`:FACT[c.art];
 const distOf=c=>c.dist||DIST[c.art]||GDIST;
 const dailyPhotos=n=>{const r=rng(n*7919+13),by={};shuf(C365,r).forEach(x=>{if(!by[x.g])by[x.g]=x});const cats=shuf(Object.values(by),r).slice(0,3);return cats.map(cat=>photoCase(cat,cat.items[Math.floor(r()*cat.items.length)],r))};
 const dayCases=n=>n>1&&C365.length>=3?dailyPhotos(n):CATS.map(k=>Object.assign({},BYCAT[k][(n-1)%BYCAT[k].length]));
@@ -538,9 +538,10 @@ const finish=k=>{cur.done=true;document.body.classList.remove('panic');if(k<0)up
   if(n<10){e.textContent=n<=1?'You’re the first detective on this case.':`You’re one of the first ${n} detectives on this case.`;return}const cum=k<0?d[6]:d.slice(0,k+1).reduce((a,b)=>a+b,0);e.textContent=k<0?`${Math.round(cum/n*100)}% of detectives missed this one too.`:`${Math.round(cum/n*100)}% of detectives cracked it by look ${k+1}.`})}
  $('#after').innerHTML=`<div class="verdict" role="status" style="--rc:${rc(k)}">${badge(k)}<div><b>${k<0?'Cold Case':RANKS[k]}</b><span>${k<0?'The trail went cold.':RK[k].q}</span></div><em>+${k<0?0:PTS[k]}</em></div>
  <div class="stat" id="cstat">&nbsp;</div>
- <div class="fact"><b>Case note</b>${factOf(c)}</div>
+ <div class="fact"><b>Case note</b>${factOf(c)}</div>${c.w&&c.w.cp?'':''}
  <button class="btn nextbar" id="next" style="width:100%;padding:16px;font-size:16px">${RUN.endless||st.i<N()-1?'Next case →':'Close the Case ▲'}</button>${RUN.endless?'<button class="btn ghost" id="quit" style="width:100%;padding:12px">Stop here and see my score</button>':''}`;
  if(RUN.endless)$('#quit').onclick=()=>{const snap=$('#page').innerHTML;flip(snap,miniReport)};
+ if(c.w&&c.w.cp)c.w.cp.then(()=>{const e=$('#cred');if(e&&c.w.credit)e.textContent=c.w.credit+', '});
  setTimeout(()=>{const n=$('#next');if(n&&innerWidth<900)n.scrollIntoView({behavior:reduce?'auto':'smooth',block:'end'})},900);
  $('#next').onclick=async()=>{if(RUN.endless){const b=$('#next');b.disabled=true;b.textContent='Pulling the next file…';const nc=RUN.pending||RUN.more();RUN.pending=null;await prep([nc]);RUN.cases.push(nc)}const snap=$('#page').innerHTML;st.i++;flip(snap,()=>{if(st.i<N()){renderCase();setTimeout(()=>cur.start(),reduce?0:1100)}else (RUN.mode==='daily'?report():miniReport())})}};
 
