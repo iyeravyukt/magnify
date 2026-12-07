@@ -304,7 +304,7 @@ body.cb{--muted:#3d3832;--line:#9c958a}body.cb .clues div,body.cb .msg,body.cb #
 {
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem('mag_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mag_'+k,JSON.stringify(v))}catch(e){}}};
-const BUILD='6b358065ead0',Q0=location.search;const verCheck=()=>{if(BUILD.startsWith('__'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===BUILD||!/^[0-9a-f]{8,}$/.test(v))return;let n=0;try{n=+sessionStorage.getItem('mag_rl')||0;sessionStorage.setItem('mag_rl',n+1)}catch(e){}if(n<3){const u=new URL(location.origin+location.pathname+Q0);u.searchParams.set('v',v);location.replace(u)}}).catch(()=>{})};verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RUN.mode!=='lineup')verCheck()});
+const BUILD='3f5769d45be1',Q0=location.search;const verCheck=()=>{if(BUILD.startsWith('__'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===BUILD||!/^[0-9a-f]{8,}$/.test(v))return;let n=0;try{n=+sessionStorage.getItem('mag_rl')||0;sessionStorage.setItem('mag_rl',n+1)}catch(e){}if(n<3){const u=new URL(location.origin+location.pathname+Q0);u.searchParams.set('v',v);location.replace(u)}}).catch(()=>{})};verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RUN.mode!=='lineup')verCheck()});
 if(/[?&]replay\b/.test(location.search)){['day','cur'].forEach(k=>{try{localStorage.removeItem('mag_'+k)}catch(e){}});history.replaceState(null,'',location.pathname)}
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
 
@@ -441,9 +441,15 @@ const wiki=async t=>{if(t in IMGC)return IMGC[t];try{const r=await fetch('https:
  const ex=(j.extract||'').split(/(?<=[.!?])\s+/)[0];const rec=IMGC[t]={src,file,page:j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page,ex,credit:''};
  rec.cp=fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist|LicenseShortName&titles=File:'+encodeURIComponent(file)).then(r=>r.json()).then(k=>{const m=k.query.pages[0].imageinfo[0].extmetadata,d=document.createElement('div');d.innerHTML=(m.Artist&&m.Artist.value)||'';const who=d.textContent.trim().replace(/\s+/g,' ').slice(0,60);rec.credit=[who,m.LicenseShortName&&m.LicenseShortName.value].filter(Boolean).join(' · ')}).catch(()=>{});
  return rec}catch(e){return IMGC[t]=null}};
+const focus=c=>new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';let done=false;const end=()=>{if(!done){done=true;res()}};setTimeout(end,2500);
+ im.onload=()=>{try{const S=160,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d',{willReadFrequently:true});const k=Math.max(S/im.naturalWidth,S/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,(S-w)/2,(S-h)/2,w,h);
+  const d=x.getImageData(0,0,S,S).data,g=new Float32Array(S*S);for(let i=0;i<S*S;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
+  const W=Math.round(S/ZOOM[0]),sc=(fx,fy)=>{const l=Math.round(fx/100*(S-W)),t=Math.round(fy/100*(S-W));let a=0;for(let yy=t;yy<t+W-1;yy++)for(let xx=l;xx<l+W-1;xx++){const i=yy*S+xx;a+=Math.abs(g[i+1]-g[i])+Math.abs(g[i+S]-g[i])}return a/(W*W)};
+  const s0=sc(c.f[0],c.f[1]);let best=[c.f[0],c.f[1]],bs=s0;for(let fy=25;fy<=75;fy+=5)for(let fx=25;fx<=75;fx+=5){const v=sc(fx,fy);if(v>bs){bs=v;best=[fx,fy]}}
+  if(s0<bs*.6)c.f=best}catch(e){}end()};im.onerror=end;im.src=c.img.replace(/\/\d+px-/,'/320px-').replace(/width=\d+/,'width=320')});
 const prep=cases=>Promise.all(cases.map(async(c,idx)=>{if(!c.photo||c.img)return;
  const tried=new Set(),pool=[{a:c.a,t:c.t}].concat(shuf(c.cref.items.filter(x=>x.a!==c.a&&!cases.some(o=>o.a===x.a))));
- for(const it of pool.slice(0,4)){const w=await wiki(it.t);if(w){Object.assign(c,photoCase(c.cref,it,()=>.5),{f:c.f,img:w.src,page:w.page,w,fact:w.ex||`Filed under ${c.cat}.`});return}}
+ for(const it of pool.slice(0,4)){const w=await wiki(it.t);if(w){Object.assign(c,photoCase(c.cref,it,()=>.5),{f:c.f,img:w.src,page:w.page,w,fact:w.ex||`Filed under ${c.cat}.`});await focus(c);return}}
  const fb=PALL[(idx+caseNo)%PALL.length];Object.keys(c).forEach(k=>delete c[k]);Object.assign(c,fb)})).then(()=>cases);
 const artOf=c=>c.img?`<img src="${c.img}" alt="" draggable="false">`:ART[c.art];
 const esc=x=>String(x).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -726,13 +732,13 @@ let luT=0;const luPoll=()=>{clearTimeout(luT);if(RUN.mode!=='lineup'||RUN.luOff)
   let e=$('#lub');if(!e&&!f&&$('#game').classList.contains('show')){const mast=$('#page .mast');if(mast){mast.insertAdjacentHTML('afterend','<div id="lub" class="lub mini-lub"></div>');e=$('#lub')}}if(e)e.innerHTML=html;
   if(!f&&r.round>st.i+1&&!cur.done&&cur.ready)finish(-1);
   const b=$('#next'),L=$('#lunext');if(b&&L&&b.dataset.wait&&!b.dataset.go){if(r.round>st.res.length){b.dataset.go=1;let t=3;const lab=()=>L.textContent=st.i<N()-1?`Next round in ${t}…`:`Final standings in ${t}…`;lab();const iv=setInterval(()=>{if(!b.isConnected){clearInterval(iv);return}t--;if(t>0)lab();else{clearInterval(iv);b.onclick()}},1000)}
-   else{const k=ps.filter(p=>!p.gone&&p.done<st.res.length).length;L.textContent=k?`Waiting for ${k} detective${k>1?'s':''} to finish…`:'Waiting for the other detectives…'}}
+   else{const k=ps.filter(p=>!p.gone&&p.done<st.res.length).length;const left=RUN.roundAt?Math.max(0,Math.ceil((RUN.roundAt+LU_LEAD+LU_MS-luNow())/1000)):0;L.textContent=(k?`Waiting for ${k} detective${k>1?'s':''} to finish…`:'Waiting for the other detectives…')+(left>0?` Next round in ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} at the latest.`:' Moving on…')}}
   if(f){f.innerHTML=html;const all=r.round>n,live=ps.filter(p=>!p.gone),w=live[0]||ps[0];$('#luwait').textContent=all?(live.length<2&&ps.length<2?'Solo run complete.':w.pid===luPid()?'You top the Line-Up! 🔎':`${w.name} tops the Line-Up.`):`Waiting for ${live.filter(p=>p.done<n).length} still playing…`}
- }).catch(()=>{}).then(()=>{if(RUN.mode==='lineup'&&RUN.code===code&&RUN.game===game&&!RUN.luOff)luT=setTimeout(luPoll,$('#lustand')?4000:1500)})};
-const luSend=()=>{if(RUN.mode==='lineup')sb('rpc/lu_score',{p_code:RUN.code,p_pid:luPid(),p_done:st.res.length,p_points:total()}).catch(()=>{}).then(luPoll)};
+ }).catch(()=>{}).then(()=>{if(RUN.mode==='lineup'&&RUN.code===code&&RUN.game===game&&!RUN.luOff)luT=setTimeout(luPoll,$('#lustand')?4000:1000)})};
+const luSend=(n=0)=>{if(RUN.mode!=='lineup')return;const b={p_code:RUN.code,p_pid:luPid(),p_done:st.res.length,p_points:total()};sb('rpc/lu_score',b).then(luPoll,()=>{if(n<4)setTimeout(()=>luSend(n+1),1500*(n+1));else luPoll()})};
 const luLeave=()=>{if(RUN.mode==='lineup'&&!RUN.luOff&&st.res.length<RUN.rounds)sb('rpc/lu_leave',{p_code:RUN.code,p_pid:luPid()}).catch(()=>{})};
 const luAgain=async()=>{const {code,game}=RUN;backToDesk();try{await sb('rpc/lu_again',{p_code:code,p_pid:luPid(),p_seed:luSeed(),p_game:game});await sb('rpc/lu_join',{p_code:code,p_pid:luPid(),p_name:store.get('name','Detective')});luLobby(code,game)}catch(e){toast('Couldn’t reach the Line-Up desk')}};
-addEventListener('pagehide',luLeave);
+addEventListener('pagehide',luLeave);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RUN.mode==='lineup'&&!RUN.luOff)luPoll()});
 const luGate=()=>{const b=$('#next');if(!b)return;b.disabled=true;b.dataset.wait=1;b.hidden=true;b.insertAdjacentHTML('afterend','<div id="lunext" class="lunext" role="status">Waiting for the other detectives…</div>');luPoll()};
 setInterval(()=>{if(RUN.mode!=='lineup'||RUN.luOff||!RUN.roundAt||!$('#game').classList.contains('show'))return;let e=$('#lutime');
  if(cur.done||!cur.ready||RUN.round!==st.i+1){if(e&&cur.done)e.remove();return}const left=Math.max(0,Math.min(LU_MS/1000,Math.ceil((RUN.roundAt+LU_LEAD+LU_MS-luNow())/1000)));
