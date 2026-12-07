@@ -454,12 +454,12 @@ const thud=()=>{beep(85,.3,'sine',.14);setTimeout(()=>beep(55,.25,'sine',.1),40)
 const saveDay=(i,done)=>{if(RUN.mode==='daily')store.set('day',{no:caseNo,i,res:st.res,done:!!done})};
 const N=()=>RUN.cases.length;
 const looksBar=()=>cur.marks.map((m,i)=>`<i class="${m||(i===cur.step&&!cur.done?'cur':'')}"></i>`).join('');
-const hud=()=>`<span class="sq">${RUN.cases.map((_,i)=>{const r=st.res[i];return `<i class="${i===st.i&&!r?'cur':''}" style="${r?'background:'+rc(r.k)+';border-color:'+rc(r.k):''}"></i>`}).join('')}</span><span>Case ${Math.min(st.i+1,N())} of ${N()}</span><span class="pts">Points<b id="pts">${total()}</b></span>`;
+const hud=()=>RUN.endless?`<span>Case ${st.i+1}</span><span>${st.res.filter(r=>r.k>=0).length} solved</span><span class="pts">Points<b id="pts">${total()}</b></span>`:`<span class="sq">${RUN.cases.map((_,i)=>{const r=st.res[i];return `<i class="${i===st.i&&!r?'cur':''}" style="${r?'background:'+rc(r.k)+';border-color:'+rc(r.k):''}"></i>`}).join('')}</span><span>Case ${Math.min(st.i+1,N())} of ${N()}</span><span class="pts">Points<b id="pts">${total()}</b></span>`;
 const LENS=`<svg id="sweep" viewBox="0 0 120 150"><rect x="52" y="98" width="16" height="50" rx="6" fill="#4a2c1a" transform="rotate(-28 60 100)"/><circle cx="56" cy="56" r="46" fill="rgba(255,255,255,.18)"/><circle cx="56" cy="56" r="46" fill="none" stroke="#c9a24a" stroke-width="9"/></svg>`;
 const countUp=(from,to)=>{const e=$('#pts');if(!e)return;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/700);e.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
 const renderCase=()=>{const c=RUN.cases[st.i];cur={step:0,marks:Array(6).fill(''),tries:[],done:false,ready:false};document.body.classList.remove('panic');saveDay(st.i);
  $('#page').className='page';
- $('#page').innerHTML=`<div class="mast"><b>The Magnify Gazette</b><span>${RUN.label}<br>Case ${st.i+1} of ${N()}</span><button class="x" id="close" aria-label="Back to desk">✕</button></div>
+ $('#page').innerHTML=`<div class="mast"><b>The Magnify Gazette</b><span>${RUN.label}<br>Case ${st.i+1}${RUN.endless?' · endless':' of '+N()}</span><button class="x" id="close" aria-label="Back to desk">✕</button></div>
  <div class="hud" id="hud">${hud()}</div>
  <div class="cgrid"><div class="lcol">
  <div class="cat"><span>Category</span><em>${c.cat}</em></div>
@@ -475,7 +475,7 @@ const renderCase=()=>{const c=RUN.cases[st.i];cur={step:0,marks:Array(6).fill(''
  </div></div>
  <div class="adslot">Ad space (placeholder)</div>`;
  $('#art').style.transform=`scale(${ZOOM[0]})`;
- $('#close').onclick=backToDesk;$('#skip').onclick=()=>{if(cur.ready)miss(null)};
+ $('#close').onclick=()=>{if(RUN.endless&&st.res.length)miniReport();else backToDesk()};if(RUN.endless&&!RUN.pending){RUN.pending=RUN.more();prep([RUN.pending])}$('#skip').onclick=()=>{if(cur.ready)miss(null)};
  const inp=$('#guess'),list=$('#ac');let sel=-1,opts=[];
  cur.start=()=>{if(cur.started)return;cur.started=true;let n=3;const p=$('#cdp');if(p)p.innerHTML='first look in <b>3</b>';
   const cdt=setInterval(()=>{n--;beep(880,.05,'square',.02);if(n>0){const b=$('#cdp b');if(b)b.textContent=n}else{clearInterval(cdt);const p=$('#cdp');if(p)p.remove();$('#art').classList.remove('blur');cur.ready=true;inp.disabled=false;inp.focus({preventScroll:true});say('What do you make of it?');const sv=store.get('cur',null);if(RUN.mode==='daily'&&sv&&sv.no===caseNo&&sv.i===st.i&&sv.step>0){Object.assign(cur,{step:sv.step,marks:sv.marks,tries:sv.tries});$('#art').style.transform=`scale(${ZOOM[cur.step]})`;if(cur.step>=2)addClue(c.clues[0]);if(cur.step>=4)addClue(c.clues[1]);if(cur.step===5)document.body.classList.add('panic');upd();say('Picking up where we left off.')}}},reduce?1:900)};
@@ -515,9 +515,10 @@ const finish=k=>{cur.done=true;document.body.classList.remove('panic');if(k<0)up
  $('#after').innerHTML=`<div class="verdict" role="status" style="--rc:${rc(k)}">${badge(k)}<div><b>${k<0?'Cold Case':RANKS[k]}</b><span>${k<0?'The trail went cold.':RK[k].q}</span></div><em>+${k<0?0:PTS[k]}</em></div>
  <div class="stat">${k<0?`${d[6]}% of detectives missed this one too.`:`${cum}% of detectives cracked it by look ${k+1}.`} <span style="opacity:.7">(sample)</span></div>
  <div class="fact"><b>Case note</b>${factOf(c)}</div>
- <button class="btn nextbar" id="next" style="width:100%;padding:16px;font-size:16px">${st.i<N()-1?'Next case →':'Close the Case ▲'}</button>`;
+ <button class="btn nextbar" id="next" style="width:100%;padding:16px;font-size:16px">${RUN.endless||st.i<N()-1?'Next case →':'Close the Case ▲'}</button>${RUN.endless?'<button class="btn ghost" id="quit" style="width:100%;padding:12px">Stop here and see my score</button>':''}`;
+ if(RUN.endless)$('#quit').onclick=()=>{const snap=$('#page').innerHTML;flip(snap,miniReport)};
  setTimeout(()=>{const n=$('#next');if(n&&innerWidth<900)n.scrollIntoView({behavior:reduce?'auto':'smooth',block:'end'})},900);
- $('#next').onclick=()=>{const snap=$('#page').innerHTML;st.i++;flip(snap,()=>{if(st.i<N()){renderCase();setTimeout(()=>cur.start(),reduce?0:1100)}else (RUN.mode==='daily'?report():miniReport())})}};
+ $('#next').onclick=async()=>{if(RUN.endless){const b=$('#next');b.disabled=true;b.textContent='Pulling the next file…';const nc=RUN.pending||RUN.more();RUN.pending=null;await prep([nc]);RUN.cases.push(nc)}const snap=$('#page').innerHTML;st.i++;flip(snap,()=>{if(st.i<N()){renderCase();setTimeout(()=>cur.start(),reduce?0:1100)}else (RUN.mode==='daily'?report():miniReport())})}};
 
 /* ---------- report ---------- */
 const ncdf=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
@@ -594,8 +595,10 @@ const freePick=()=>{if(!C365.length){freePlay();return}const m=modal(`<h2>Free P
  m.querySelector('#fpG').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;g=b.dataset.g;m.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));draw()};
  m.querySelector('#fpL').onclick=e=>{const b=e.target.closest('[data-ci]');if(!b)return;m.remove();freeCat(+b.dataset.ci)};
  m.querySelector('#fpR').onclick=()=>{m.remove();freePlay()}};
-const freeCat=ci=>{const cat=C365[ci];startRun({mode:'free',ci,cases:shuf(cat.items).slice(0,3).map(it=>photoCase(cat,it)),label:cat.c})};
-const freePlay=()=>{if(C365.length>=3){const by={};shuf(C365).forEach(x=>{if(!by[x.g])by[x.g]=x});startRun({mode:'free',cases:shuf(Object.values(by)).slice(0,3).map(cat=>photoCase(cat,cat.items[Math.floor(Math.random()*cat.items.length)])),label:'Free Play'});return}const today=new Set(dayCases(caseNo).map(c=>c.art)),last=new Set(store.get('lastFree',[]));
+const freeCat=ci=>{const cat=C365[ci];let bag=[];const more=()=>{const used=new Set(RUN.cases.map(c=>c.a));if(!bag.length)bag=shuf(cat.items.filter(x=>!used.has(x.a)));if(!bag.length)bag=shuf(cat.items);return photoCase(cat,bag.pop())};
+ RUN={cases:[]};const first=more();startRun({mode:'free',endless:1,ci,more,cases:[first],label:cat.c})};
+const freeMix=()=>{let lastG='';const more=()=>{const cat=shuf(C365.filter(x=>x.g!==lastG))[0];lastG=cat.g;return photoCase(cat,cat.items[Math.floor(Math.random()*cat.items.length)])};startRun({mode:'free',endless:1,more,cases:[more()],label:'Free Play'})};
+const freePlay=()=>{if(C365.length>=3){freeMix();return;const by={};shuf(C365).forEach(x=>{if(!by[x.g])by[x.g]=x});startRun({mode:'free',cases:shuf(Object.values(by)).slice(0,3).map(cat=>photoCase(cat,cat.items[Math.floor(Math.random()*cat.items.length)])),label:'Free Play'});return}const today=new Set(dayCases(caseNo).map(c=>c.art)),last=new Set(store.get('lastFree',[]));
  let pool=PALL.filter(c=>!today.has(c.art)&&!last.has(c.art));if(pool.length<3)pool=PALL.filter(c=>!today.has(c.art));if(pool.length<3)pool=PALL;
  let pick=CATS.map(k=>shuffle(pool.filter(c=>c.cat===k))[0]).filter(Boolean);if(pick.length<3)pick=shuffle(pool).slice(0,3);
  store.set('lastFree',pick.map(c=>c.art));startRun({mode:'free',cases:shuffle(pick),label:'Free Play'})};
@@ -609,14 +612,14 @@ const archive=()=>{const done=store.get('arch',{}),d=todays();const days=[...Arr
   startRun({mode:'archive',no:n,cases:dayCases(n),label:`Archive · No. ${n}`})})};
 const files=()=>{const prog=store.get('packs',{});const m=modal(`<h2>Case Files<button data-x aria-label="Close">✕</button></h2><div class="kick">Themed packs. Play at your own pace.</div><div class="grid2">${PACKS.map(([n,k,d],i)=>`<button class="mi" data-p="${i}">${ico(I.pack)}${n}<small>${k?BYCAT[k].length+' cases · ':''}${d}</small>${prog[i]!=null?`<span class="tag">Best ${prog[i]}</span>`:''}</button>`).join('')}<button class="mi lock" data-soon="More packs">${ico(I.pack)}Movie Props<small>Coming soon</small></button></div>`);
  m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{m.remove();playPack(+b.dataset.p)})};
-const miniReport=()=>{document.body.classList.remove('panic');$('#page').className='page narrow';const T=total(),max=N()*100;
- if(RUN.mode==='free'){const f=store.get('free',{rounds:0,pts:0,best:0});f.rounds++;f.pts+=T;f.best=Math.max(f.best,T);store.set('free',f)}
+const miniReport=()=>{document.body.classList.remove('panic');$('#page').className='page narrow';const T=total(),max=(RUN.endless?st.res.length:N())*100;
+ if(RUN.mode==='free'){const f=store.get('free',{rounds:0,pts:0,best:0,run:0});f.rounds++;f.pts+=T;f.best=Math.max(f.best,T);f.run=Math.max(f.run||0,st.res.length);store.set('free',f)}
  if(RUN.mode==='archive'){const a=store.get('arch',{});a[RUN.no]=Math.max(a[RUN.no]||0,T);store.set('arch',a)}
  if(RUN.mode==='pack'){const p=store.get('packs',{});p[RUN.pack]=Math.max(p[RUN.pack]||0,T);store.set('packs',p)}
- $('#page').innerHTML=`<div class="mast"><b>Case Closed</b><span>${RUN.label}<br>${st.res.filter(r=>r.k>=0).length} of ${N()} solved</span><button class="x" id="close" aria-label="Back to desk">✕</button></div>
+ $('#page').innerHTML=`<div class="mast"><b>Case Closed</b><span>${RUN.label}<br>${st.res.filter(r=>r.k>=0).length} of ${RUN.endless?st.res.length:N()} solved</span><button class="x" id="close" aria-label="Back to desk">✕</button></div>
  <div class="big"><b>${T}</b><span>of ${max} points</span></div>
  <div>${st.res.map(r=>`<div class="rline"><div class="mini">${artOf(r)}</div><div><b>${r.a}</b><br><span>${r.cat}</span></div><div class="rk" style="color:${rc(r.k)}">${r.k<0?'Cold Case':RANKS[r.k]}<br>+${r.k<0?0:PTS[r.k]}</div></div>`).join('')}</div>
- <button class="bigbtn b1" id="again">${RUN.mode==='free'?'Another round ∞':RUN.mode==='pack'?'Replay this pack':'Back to the archive'}</button>
+ <button class="bigbtn b1" id="again">${RUN.mode==='free'?'Play again ∞':RUN.mode==='pack'?'Replay this pack':'Back to the archive'}</button>
  <button class="bigbtn b2" id="desk2">Back to the desk</button>
  <div class="note">Practice cases don’t change your daily streak.</div>`;
  $('#close').onclick=$('#desk2').onclick=backToDesk;
@@ -627,7 +630,7 @@ const agency=()=>{const s=store.get('stats',{played:0,streak:0,best:0,solved:0,s
  <div class="sec"><span>Ranks earned</span><span>all modes</span></div>
  <div class="dist rd">${[1,2,3,4,5,6,0].map(j=>`<div><span>${j?RANKS[j-1]:'Cold Case'}</span><i><u style="width:${t[j]/mx*100}%;background:${rc(j-1)}"></u></i><span>${t[j]}</span></div>`).join('')}</div>
  <div class="sec"><span>Other files</span><span></span></div>
- <div class="ag"><div>Free Play rounds<b>${f.rounds}</b></div><div>Free Play best<b>${f.best}</b></div><div>Archive days closed<b>${Object.keys(a).length}</b></div><div>Packs played<b>${Object.keys(p).length}</b></div></div>
+ <div class="ag"><div>Free Play runs<b>${f.rounds}</b></div><div>Longest run<b>${f.run||0} cases</b></div><div>Archive days closed<b>${Object.keys(a).length}</b></div><div>Packs played<b>${Object.keys(p).length}</b></div></div>
  <div class="sec"><span>Next disguise</span><span></span></div>
  <p style="margin:8px 0;font:400 14px Inter">${next?`<b>${next[0]}</b> unlocks at a ${next[2]}-day streak. ${next[2]-s.streak} to go.`:'Every disguise unlocked. Legendary.'}</p>
  <div class="card"><h3>Agency Account</h3><p>Sync your record across devices and add friends for Line-Up.</p><button class="btn" data-soon="Accounts">Notify me</button></div>`)};
