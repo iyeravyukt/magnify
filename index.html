@@ -97,6 +97,8 @@ button{font:inherit;cursor:pointer}
 .mast{display:flex;justify-content:space-between;align-items:end;border-bottom:3px double var(--ink);padding-bottom:6px;gap:8px}
 .mast b{font:900 clamp(24px,7vw,34px)/1 "Playfair Display",serif}
 .mast span{font:400 12px "Special Elite","Courier Prime",monospace;color:var(--muted);text-align:right;white-space:nowrap;margin-left:auto}
+.mast span{min-width:0;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
+@media(max-width:420px){.mast b{font-size:21px}.mast span{font-size:11px}}
 .mast .x{border:1px solid var(--line);background:none;border-radius:4px;width:36px;height:36px;flex:none}
 .cat{display:flex;justify-content:space-between;align-items:baseline;font:700 14px "Special Elite","Courier Prime",monospace}
 .cat em{font:900 22px "Playfair Display",serif;font-style:normal}
@@ -119,6 +121,7 @@ button{font:inherit;cursor:pointer}
 .btn{border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:3px;padding:10px 16px;font:700 15px Inter;white-space:nowrap}
 .btn.ghost{background:none;color:var(--ink)}
 #ac{position:absolute;left:0;right:0;top:100%;background:#fff;border:2px solid var(--ink);border-radius:3px;list-style:none;padding:0;margin-top:4px;max-height:220px;overflow:auto;z-index:4}
+#ac.up{top:auto;bottom:100%;margin:0 0 4px}
 #ac li{padding:10px 12px;font:400 15px "Special Elite","Courier Prime",monospace;border-bottom:1px solid var(--paper2);cursor:pointer}
 #ac li.on,#ac li:hover{background:var(--paper2)}
 .row{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
@@ -503,13 +506,13 @@ const renderCase=()=>{const c=RUN.cases[st.i];cur={step:0,marks:Array(6).fill(''
  cur.start=()=>{if(cur.started)return;cur.started=true;let n=3;const p=$('#cdp');if(p)p.innerHTML='first look in <b>3</b>';
   const cdt=setInterval(()=>{n--;beep(880,.05,'square',.02);if(n>0){const b=$('#cdp b');if(b)b.textContent=n}else{clearInterval(cdt);const p=$('#cdp');if(p)p.remove();$('#art').classList.remove('blur');cur.ready=true;inp.disabled=false;inp.focus({preventScroll:true});say('What do you make of it?');const sv=store.get('cur',null);if(RUN.mode==='daily'&&sv&&sv.no===caseNo&&sv.i===st.i&&sv.step>0){Object.assign(cur,{step:sv.step,marks:sv.marks,tries:sv.tries});$('#art').style.transform=`scale(${ZOOM[cur.step]})`;if(cur.step>=2&&c.clues[0])addClue(c.clues[0]);if(cur.step>=4&&c.clues[1])addClue(c.clues[1]);if(cur.step===5)document.body.classList.add('panic');upd();say('Picking up where we left off.')}}},reduce?1:900)};
  const LIST=c.list||CAT[c.cat];const match=q=>LIST.filter(x=>(' '+norm(x)).includes(' '+q)&&!cur.tries.includes(x)).sort((a,b)=>(norm(b).startsWith(q)-norm(a).startsWith(q))||a.length-b.length);
- const show=()=>{const q=norm(inp.value);if(!q){list.hidden=true;opts=[];return}opts=match(q).slice(0,7);sel=opts.length?0:-1;list.innerHTML=opts.map((o,i)=>`<li data-i="${i}" class="${i===0?'on':''}" role="option">${o}</li>`).join('');list.hidden=!opts.length;if(opts.length){const r=list.getBoundingClientRect();if(r.bottom>innerHeight)list.scrollIntoView({block:'nearest',behavior:'smooth'})}};
+ const show=()=>{const q=norm(inp.value);if(!q){list.hidden=true;opts=[];return}opts=match(q).slice(0,7);sel=opts.length?0:-1;list.innerHTML=opts.map((o,i)=>`<li data-i="${i}" class="${i===0?'on':''}" role="option">${o}</li>`).join('');list.hidden=!opts.length;if(opts.length){const ir=inp.getBoundingClientRect(),vh=(window.visualViewport||{}).height||innerHeight;list.classList.toggle('up',vh-ir.bottom<Math.min(230,list.scrollHeight+8)&&ir.top>vh-ir.bottom)}};
  inp.oninput=()=>{keyTick();show()};
  inp.onkeydown=e=>{if(e.key==='Escape'){list.hidden=true;return}if(list.hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;[...list.children].forEach((l,i)=>l.classList.toggle('on',i===sel))}};
  list.onclick=e=>{const li=e.target.closest('li');if(li){inp.value=opts[+li.dataset.i];list.hidden=true;opts=[];sel=-1;submit()}};
  const submit=()=>{if(cur.done||!cur.ready)return;let v=inp.value.trim();if(!v)return;
   const k=norm(v),kl=loose(v);let hit=LIST.find(x=>norm(x)===k)||(c.photo?(loose(c.t.replace(/\(.*\)/,''))===kl?c.a:null):ALIAS[k])||LIST.find(x=>loose(x)===kl);
-  if(!hit&&(list.hidden||!opts.length)&&kl.length>=4){let best=null,bd=9;for(const x of LIST){const d=lev(kl,loose(x));if(d<bd){bd=d;best=x}}if(best&&bd<=(kl.length>=8?2:1)){opts=[best];sel=0;list.hidden=false}}
+  if(!hit&&(list.hidden||!opts.length)&&kl.length>=4){let best=null,bd=9;for(const x of LIST){const d=lev(kl,loose(x));if(d<bd){bd=d;best=x}}if(c.photo){const d=lev(kl,loose(c.t.replace(/\(.*\)/,'')));if(d<bd){bd=d;best=c.a}}if(best&&bd<=(kl.length>=8?2:1)){opts=[best];sel=0;list.hidden=false}}
   if(!hit&&!list.hidden&&opts.length){hit=opts[Math.max(sel,0)];if(OPT.corr){inp.value=hit;list.hidden=true;opts=[];sel=-1;$('#msg').textContent=`Did you mean ${hit}? Press Enter or Guess to confirm.`;inp.focus();return}}
   if(!hit){const t=cur.tries.find(x=>(' '+norm(x)).includes(' '+k));if(t){$('#msg').textContent=`You already ruled out ${t}.`;return}}
   if(!hit){$('#msg').textContent=`“${v}”: no record in the case files. Pick a name from the list.`;beep(180,.12,'square',.03);return}
