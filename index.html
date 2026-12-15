@@ -16,9 +16,18 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <title>Magnify</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Courier+Prime:wght@400;700&family=Special+Elite&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="twitter:image" content="https://avyuktiyer.com/magnify/og.jpg">
+<meta property="og:url" content="https://avyuktiyer.com/magnify/">
+<link rel="canonical" href="https://avyuktiyer.com/magnify/">
+<link rel="preload" href="fonts/special-elite.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Fonts are self-hosted (latin subset) so no request goes to Google; licenses in fonts/ */
+@font-face{font-family:'Special Elite';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/special-elite.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/inter.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Playfair Display';font-style:normal;font-weight:700 900;font-display:swap;src:url(fonts/playfair-display.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Courier Prime';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/courier-prime-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Courier Prime';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/courier-prime-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* VOICE occasion: a game, hushed and noir, polished like a shipped product
    IDEA a detective's desk seen from above; every case is a newspaper you dive into
    PICTURE the desk scene with blank newspapers, and in play the evidence photo zooming out
@@ -71,6 +80,10 @@ button{font:inherit;cursor:pointer}
 .ic{width:44px;height:44px;border-radius:6px;border:1px solid rgba(243,239,230,.3);background:rgba(20,12,6,.55);color:#f3efe6;display:grid;place-items:center}
 .ic:hover{border-color:var(--brass)}.ic svg{width:22px;height:22px}
 .modal{position:fixed;inset:0;z-index:20;background:rgba(10,6,3,.6);display:grid;place-items:center;padding:16px}
+.sheet:focus{outline:none}
+html.noads .adslot,html.noads #fad{display:none!important}
+#consent{position:fixed;z-index:30;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:520px;background:var(--paper);color:var(--ink);border-radius:4px;box-shadow:0 12px 40px rgba(0,0,0,.55);padding:16px;font:400 14px/1.45 Inter,system-ui,sans-serif}
+#consent p{margin:0 0 12px}#consent a{color:var(--ink)}#consent .cb2{display:flex;gap:8px;flex-wrap:wrap}#consent button{flex:1;min-height:44px;padding:10px 14px;border:2px solid var(--ink);border-radius:3px;background:none;color:var(--ink);font:600 14px Inter,system-ui,sans-serif}#consent button.yes{background:var(--ink);color:var(--paper)}
 .sheet{background:var(--paper);width:min(460px,100%);max-height:88svh;overflow:auto;border-radius:4px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .sheet h2{font:900 30px/1.1 "Playfair Display",serif;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center}
 .sheet h2 button{border:1px solid var(--line);background:none;width:36px;height:36px;border-radius:4px;font-size:18px}
@@ -304,13 +317,25 @@ body.cb{--muted:#3d3832;--line:#9c958a}body.cb .clues div,body.cb .msg,body.cb #
 {
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem('mag_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mag_'+k,JSON.stringify(v))}catch(e){}}};
-const BUILD='def68aa389dc',Q0=location.search;const verCheck=()=>{if(BUILD.startsWith('__'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===BUILD||!/^[0-9a-f]{8,}$/.test(v))return;let n=0;try{n=+sessionStorage.getItem('mag_rl')||0;sessionStorage.setItem('mag_rl',n+1)}catch(e){}if(n<3){const u=new URL(location.origin+location.pathname+Q0);u.searchParams.set('v',v);location.replace(u)}}).catch(()=>{})};verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RUN.mode!=='lineup')verCheck()});
+const BUILD='8d467243173f',Q0=location.search;const verCheck=()=>{if(BUILD.startsWith('__'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===BUILD||!/^[0-9a-f]{8,}$/.test(v))return;let n=0;try{n=+sessionStorage.getItem('mag_rl')||0;sessionStorage.setItem('mag_rl',n+1)}catch(e){}if(n<3){const u=new URL(location.origin+location.pathname+Q0);u.searchParams.set('v',v);location.replace(u)}}).catch(()=>{})};verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RUN.mode!=='lineup')verCheck()});
 if(/[?&]replay\b/.test(location.search)){['day','cur'].forEach(k=>{try{localStorage.removeItem('mag_'+k)}catch(e){}});history.replaceState(null,'',location.pathname)}
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
 
 /* ---------- sound ---------- */
 let soundOn=store.get('sound',true),ac=null;
 const OPT=Object.assign({lowp:false,cb:false,corr:true,clear:true,link:true},store.get('opt',{}));
+/* ---------- site config: SITE_URL is set by `npm run set-site` from site.config.json; ADS_ENABLED turns on ad slots + the consent banner ---------- */
+const SITE_URL='https://avyuktiyer.com/magnify/',ADS_ENABLED=false;
+/* Ads + consent. While ADS_ENABLED is false, every ad slot is hidden and the consent banner never shows.
+   When ads go live: set ADS_ENABLED=true, load the ad script only inside loadAds(), and update privacy.html.
+   Note: for EEA/UK/Swiss visitors Google requires a Google-certified consent platform (CMP) for AdSense;
+   if you use Google's own "Privacy & messaging" CMP instead, keep this banner off for those regions. */
+const adsOff=()=>{let pro=false;try{pro=isPro()}catch(e){/* not defined yet on first call */}document.documentElement.classList.toggle('noads',!ADS_ENABLED||pro)};adsOff();
+const loadAds=personal=>{/* placeholder: inject the AdSense script here; pass personal=false for non-personalised ads */};
+const consentBanner=force=>{if(!ADS_ENABLED)return;const c=store.get('consent',null);if(c&&!force){loadAds(c==='all');return}
+ const old=document.getElementById('consent');if(old)old.remove();const b=document.createElement('div');b.id='consent';b.setAttribute('role','region');b.setAttribute('aria-label','Cookie choices');
+ b.innerHTML='<p>Magnify is free because of ads. With your OK, our ad partner can use cookies to show ads that fit you. Say no and you still get ads, just not personalised ones. <a href="privacy.html" target="_blank">Privacy</a></p><div class="cb2"><button type="button" data-c="basic">No thanks</button><button type="button" class="yes" data-c="all">OK</button></div>';
+ b.onclick=e=>{const v=e.target.dataset&&e.target.dataset.c;if(!v)return;store.set('consent',v);b.remove();loadAds(v==='all')};document.body.appendChild(b)};
 const SB={u:'https://ymxyhnmlhcduautymvie.supabase.co/rest/v1/',k:'sb_publishable_TSuD2DRetuKh2HQCQ9KPbA_KsHgMeBw'};
 const sb=(path,body)=>fetch(SB.u+path,{method:'POST',headers:{apikey:SB.k,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw r.status;return r.status===204?null:r.json()});
 const ev=e=>sb('events',{ev:e}).catch(()=>{});{const t=new Date().toDateString();if(store.get('evday','')!==t){store.set('evday',t);setTimeout(()=>ev('open'),1500)}}
@@ -583,13 +608,13 @@ const report=()=>{setTimeout(syncUp,1500);document.body.classList.remove('panic'
  if(stats.last!==caseNo){stats.played++;stats.streak=(stats.last===caseNo-1?stats.streak:0)+1;stats.best=Math.max(stats.best,stats.streak);stats.solved+=st.res.filter(r=>r.k>=0).length;stats.sum=(stats.sum||0)+T;stats.top=Math.max(stats.top||0,T);stats.last=caseNo;store.set('stats',stats)}
  const L=LADDER.find(l=>T>=l[0]&&T<=l[1]);
  const em={ok:'🟩',bad:'🟥',skip:'⬜'};
- const share=`Magnify · Case #${caseNo} 🔍\n`+st.res.map(r=>`${r.marks.filter(Boolean).map(m=>em[m]).join('')}${r.k<0?'🧊':''} ${r.k<0?'Cold Case':RANKS[r.k]}`).join('\n')+`\n${L[2]} · ${T} pts · 🔥${stats.streak}${OPT.link?'\n'+location.href.split('#')[0]:''}`;
+ const share=`Magnify · Case #${caseNo} 🔍\n`+st.res.map(r=>`${r.marks.filter(Boolean).map(m=>em[m]).join('')}${r.k<0?'🧊':''} ${r.k<0?'Cold Case':RANKS[r.k]}`).join('\n')+`\n${L[2]} · ${T} pts · 🔥${stats.streak}${OPT.link?'\n'+SITE_URL:''}`;
  $('#page').innerHTML=`<div class="mast"><b>Case Report</b><span>Case #${caseNo}<br>Closed</span><button class="x" id="close" aria-label="Back to desk">✕</button></div>
  <div class="big"><b>${T}</b><span>of 300 points</span></div>
  <div class="title2">${L[2]}</div>
  <div id="rcurve"></div><div class="better" id="rbetter">&nbsp;</div>
  <pre class="share">${share}</pre>
- <button class="bigbtn b1" id="copy">Copy result</button>
+ <button class="bigbtn b1" id="copy">${navigator.share&&matchMedia('(pointer:coarse)').matches?'Share result':'Copy result'}</button>
  <div class="sec"><span>Case log</span><span>fewer looks = higher</span></div>
  <div class="clog">${st.res.map((r,i)=>`<div class="col">${[0,1,2,3,4,5].map(j=>j===r.k?`<i class="y">${badge(r.k,26)}</i>`:`<i style="${j<(r.k<0?6:r.k)?'background:var(--paper2)':''}"></i>`).join('')}${r.k<0?`<i class="y">${badge(-1,26)}</i>`:''}<small>${i+1}. ${r.cat.split(' ')[0]}</small></div>`).join('')}</div>
  <div class="sec"><span>The ladder</span><span>today’s title</span></div>
@@ -605,7 +630,7 @@ const report=()=>{setTimeout(syncUp,1500);document.body.classList.remove('panic'
  <div class="card"><h3>Got a case idea?</h3><p>Suggest a landmark, object or category for a future day.</p><form class="sub2" id="idea"><input id="ideaIn" placeholder="e.g. Lighthouses"><button class="btn">Submit</button></form></div>
  <div class="card"><h3>How was today’s case?</h3><p>1 = meh · 5 = great</p><div class="rate" id="rate">${[1,2,3,4,5].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div></div>
  <div class="pal"><span class="dm">${DOG}</span><span class="bub">${T>=220?'Woof! Top-tier work, partner.':T>=90?'Not bad. Same desk tomorrow?':'Rough day. Biscuit still believes in you.'}</span></div>
- <div class="foot"><a href="contact.html" target="_blank">Found a bug?</a> · <a href="contact.html" target="_blank">Contact</a> · <a href="privacy.html" target="_blank">Privacy</a><br>Photos from Wikimedia Commons contributors, credited on each case.</div>`;
+ <div class="foot"><a href="contact.html" target="_blank">Found a bug?</a> · <a href="contact.html" target="_blank">Contact</a> · <a href="privacy.html" target="_blank">Privacy</a> · <a href="terms.html" target="_blank">Terms</a><br>Photos from Wikimedia Commons contributors, credited on each case.</div>`;
  $('#close').onclick=backToDesk;
  (store.get('sent',0)===caseNo?Promise.resolve():sb('scores',{day:caseNo,points:T}).then(()=>{store.set('sent',caseNo);ev('daily_done')})).catch(()=>{}).then(()=>sb('rpc/day_stats',{p_day:caseNo})).then(rows=>{const N=rows.reduce((a,r)=>a+ +r.n,0),below=rows.filter(r=>r.points<T).reduce((a,r)=>a+ +r.n,0);const b=$('#rbetter');if(!b)return;
   if(N>=10){$('#rcurve').innerHTML=curve(T);b.textContent=`Sharper than ${Math.round(below/N*100)}% of today’s ${fmt(N)} detectives.`}else b.textContent='You’re one of today’s first detectives. Check back later to see where you rank.'}).catch(()=>{});
@@ -613,7 +638,7 @@ const report=()=>{setTimeout(syncUp,1500);document.body.classList.remove('panic'
  $('#page').querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>toast(`${b.dataset.soon} is coming soon`));
  $('#idea').onsubmit=e=>{e.preventDefault();if($('#ideaIn').value.trim()){$('#ideaIn').value='';toast('Thanks, detective. Idea filed.')}};
  $('#rate').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('#rate').children].forEach(x=>x.classList.toggle('on',x===b));toast('Thanks for the rating')};
- $('#copy').onclick=async()=>{ev('share');try{await navigator.clipboard.writeText(share);toast('Copied. Paste it in your group chat.')}catch(e){toast('Select the text above to copy it')}};
+ $('#copy').onclick=async()=>{ev('share');if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:share});return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(share);toast('Copied. Paste it in your group chat.')}catch(e){toast('Select the text above to copy it')}};
  const cd=()=>{const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const s=Math.floor((m-n)/1000);const e=$('#cd');if(e)e.textContent=`next case in ${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};cd();clearInterval(window._cd);window._cd=setInterval(cd,1000)};
 
 /* ---------- home extras: mascot, live count, ad ---------- */
@@ -652,7 +677,7 @@ const freePick=()=>{if(!C365.length){freePlay();return}const m=modal(`<h2>Free P
 const freeCat=ci=>{const cat=C365[ci];let bag=[];const more=()=>{const used=new Set(RUN.cases.map(c=>c.a));if(!bag.length)bag=shuf(cat.items.filter(x=>!used.has(x.a)));if(!bag.length)bag=shuf(cat.items);return photoCase(cat,bag.pop())};
  RUN={cases:[]};const first=more();startRun({mode:'free',endless:1,ci,more,cases:[first],label:cat.c})};
 const freeMix=()=>{let lastG='';const more=()=>{const cat=shuf(C365.filter(x=>x.g!==lastG))[0];lastG=cat.g;return photoCase(cat,cat.items[Math.floor(Math.random()*cat.items.length)])};startRun({mode:'free',endless:1,more,cases:[more()],label:'Free Play'})};
-const freePlay=()=>{if(C365.length>=3){freeMix();return;const by={};shuf(C365).forEach(x=>{if(!by[x.g])by[x.g]=x});startRun({mode:'free',cases:shuf(Object.values(by)).slice(0,3).map(cat=>photoCase(cat,cat.items[Math.floor(Math.random()*cat.items.length)])),label:'Free Play'});return}const today=new Set(dayCases(caseNo).map(c=>c.art)),last=new Set(store.get('lastFree',[]));
+const freePlay=()=>{if(C365.length>=3){freeMix();return}const today=new Set(dayCases(caseNo).map(c=>c.art)),last=new Set(store.get('lastFree',[]));
  let pool=PALL.filter(c=>!today.has(c.art)&&!last.has(c.art));if(pool.length<3)pool=PALL.filter(c=>!today.has(c.art));if(pool.length<3)pool=PALL;
  let pick=CATS.map(k=>shuffle(pool.filter(c=>c.cat===k))[0]).filter(Boolean);if(pick.length<3)pick=shuffle(pool).slice(0,3);
  store.set('lastFree',pick.map(c=>c.art));startRun({mode:'free',cases:shuffle(pick),label:'Free Play'})};
@@ -766,8 +791,8 @@ const mergeIn=rd=>{if(!rd)return;const L=k=>store.get(k,null);
 const syncUp=()=>{if(!AU)return Promise.resolve();const data=Object.fromEntries(SYNC.map(k=>[k,store.get(k,null)])),s=data.stats||{},d=data.day;
  return db('profiles?id=eq.'+AU.uid,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({data,name:store.get('name','')||'Detective',streak:s.streak||0,best:s.best||0,last_day:d&&d.done?d.no:null,last_points:d&&d.done?d.res.reduce((a,r)=>a+(r.k<0?0:PTS[r.k]),0):null,updated:new Date().toISOString()})}).catch(()=>{})};
 const syncDown=async()=>{const rows=await db('profiles?id=eq.'+AU.uid+'&select=*');let p=rows&&rows[0];if(!p){await db('rpc/ensure_profile',{method:'POST',body:'{}'});p=(await db('profiles?id=eq.'+AU.uid+'&select=*'))[0]}
- PROF={pro:!!p.pro,code:p.friend_code};store.set('prof',PROF);mergeIn(p.data);await syncUp();applyDis();if(typeof homeState==='function'&&!$('#game').classList.contains('show'))homeState();return p};
-const signOut=()=>{authFetch(SBA+'logout',{method:'POST'}).catch(()=>{});setAuth(null);PROF=null;store.set('prof',null);toast('Signed out')};
+ PROF={pro:!!p.pro,code:p.friend_code};adsOff();store.set('prof',PROF);mergeIn(p.data);await syncUp();applyDis();if(typeof homeState==='function'&&!$('#game').classList.contains('show'))homeState();return p};
+const signOut=()=>{authFetch(SBA+'logout',{method:'POST'}).catch(()=>{});setAuth(null);PROF=null;adsOff();store.set('prof',null);toast('Signed out')};
 const acctCard=()=>AU?`<div class="card" id="acct"><h3>Agency Account</h3><p>Signed in as <b>${esc(AU.email||'')}</b>. Your record syncs across devices.${isPro()?' <b>Pro</b> ✓':''}</p>
  <div class="sec"><span>Your friend code</span><span><b id="fcode">${PROF&&PROF.code||'…'}</b></span></div>
  <div style="display:flex;gap:8px"><input id="fAdd" class="fpq" style="margin:0;text-transform:uppercase" maxlength="6" placeholder="Friend’s code" aria-label="Friend code"><button class="btn" id="fGo">Add</button></div>
@@ -803,7 +828,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 /* ---------- menu, settings, disguises ---------- */
 const I={daily:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>',inf:'<path d="M7 9a3 3 0 1 0 0 6c3 0 7-6 10-6a3 3 0 1 1 0 6c-3 0-7-6-10-6"/>',line:'<path d="M3 20V6M3 6h18M7 20v-9M12 20v-9M17 20v-9"/>',arch:'<rect x="3" y="4" width="18" height="5"/><path d="M5 9v11h14V9M10 13h4"/>',pack:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',agency:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 15c3 0 6 1 6 5"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',faq:'<path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 1-1 2.2"/><circle cx="12" cy="18" r=".6"/>'};
 const ico=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${p}</svg>`;
-const modal=(h)=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet">${h}</div>`;m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))m.remove()};document.body.appendChild(m);m.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>toast(`${b.dataset.soon} is coming soon`));return m};
+const modal=(h)=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" tabindex="-1">${h}</div>`;m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))m.remove()};
+ /* a11y: label the dialog by its heading, move focus in, and give focus back to the opener on close */
+ const sh=m.firstChild,h2=sh.querySelector('h2');if(h2){h2.id=h2.id||'dlg'+(++modal.n);sh.setAttribute('aria-labelledby',h2.id)}const opener=document.activeElement;m.remove=function(){Element.prototype.remove.call(this);if(opener&&opener.isConnected&&!document.querySelector('.modal'))opener.focus({preventScroll:true})};
+ document.body.appendChild(m);requestAnimationFrame(()=>{if(m.isConnected&&!sh.contains(document.activeElement))sh.focus({preventScroll:true})});m.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>toast(`${b.dataset.soon} is coming soon`));return m};
 $('#bMenu').onclick=()=>{const m=modal(`<h2>Menu<button data-x aria-label="Close">✕</button></h2><div class="kick">Open a file</div><div class="grid2">
  <button class="mi on" data-go="daily">${ico(I.daily)}Daily Case</button><button class="mi" data-act="free">${ico(I.inf)}Free Play</button>
  <button class="mi" data-act="lineup">${ico(I.line)}Line-Up<span class="tag">New</span><small>Live with friends</small></button><button class="mi" data-act="archive">${ico(I.arch)}Case Archive</button>
@@ -813,10 +841,16 @@ $('#bMenu').onclick=()=>{const m=modal(`<h2>Menu<button data-x aria-label="Close
  m.querySelector('[data-go=daily]').onclick=()=>{m.remove();$('#begin').click()};
  m.querySelector('[data-go=set]').onclick=()=>{m.remove();$('#bSet').click()};
  m.querySelector('[data-go=faq]').onclick=()=>{m.remove();howto()}};
+modal.n=0;
+document.addEventListener('keydown',e=>{const ms=document.querySelectorAll('.modal');const m=ms[ms.length-1];if(!m)return;
+ if(e.key==='Escape'){e.preventDefault();m.remove();return}
+ if(e.key==='Tab'){const f=[...m.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];
+  if(e.shiftKey&&(document.activeElement===a||!m.contains(document.activeElement))){e.preventDefault();z.focus()}else if(!e.shiftKey&&(document.activeElement===z||!m.contains(document.activeElement))){e.preventDefault();a.focus()}}});
 const faq=()=>modal(`<h2>How to Play<button data-x aria-label="Close">✕</button></h2><div class="kick">Three cases a day. Same for everyone.</div>
  <p>Each case starts as an extreme close-up. Guess what it is from the list. Every wrong guess or skip zooms out, and look 6 shows the whole picture.</p>
  <p><b>Ranks:</b> ${RANKS.map((r,i)=>`${i+1} look${i?'s':''} = ${r}`).join(' · ')}. Miss all six and the case goes cold.</p><p>Come back daily to keep your streak and unlock disguises.</p>`);
-$('#bSet').onclick=()=>{const m=modal(`<h2>Settings<button data-x aria-label="Close">✕</button></h2><button class="sback" id="sBack">← Back to Menu</button><div class="srow"><div><b id="l_sound">Sound Effects</b><span>Stamps, page flips and typewriter clicks.</span></div><button class="sw" role="switch" data-o="sound" aria-labelledby="l_sound"></button></div><div class="srow"><div><b id="l_lowp">Low-Power Mode</b><span>Lighter graphics and fewer background animations.</span></div><button class="sw" role="switch" data-o="lowp" aria-labelledby="l_lowp"></button></div><div class="srow"><div><b id="l_cb">Colorblind Mode</b><span>Darker text and more clearly separated rank colors.</span></div><button class="sw" role="switch" data-o="cb" aria-labelledby="l_cb"></button></div><div class="srow"><div><b id="l_corr">Answer Corrections</b><span>Preview the corrected answer before it counts. Off accepts it right away.</span></div><button class="sw" role="switch" data-o="corr" aria-labelledby="l_corr"></button></div><div class="srow"><div><b id="l_clear">Clear Rejected Guesses</b><span>Empty the answer box after a wrong guess.</span></div><button class="sw" role="switch" data-o="clear" aria-labelledby="l_clear"></button></div><div class="srow"><div><b id="l_link">Share Link</b><span>Add a Magnify link under shared results.</span></div><button class="sw" role="switch" data-o="link" aria-labelledby="l_link"></button></div><div class="sh">Account &amp; Purchases</div><div class="srow"><div><b>My Agency</b><span>Your profile, badges and purchases.</span></div><button class="btn ghost" data-act="agency">Open →</button></div><div class="srow"><div><b>Restore Purchases</b><span>Unlocked on another device?</span></div><button class="btn ghost" data-act="restore">Restore</button></div><div class="srow"><div><b>Reset Stats &amp; Streak</b><span>Start your record over. This can’t be undone.</span></div><button class="btn ghost" id="sReset">Reset</button></div><div class="sfoot"><a href="privacy.html" target="_blank">Privacy</a><button id="sFaq">FAQ</button><a href="contact.html" target="_blank">Contact</a></div>`);
+$('#bSet').onclick=()=>{const m=modal(`<h2>Settings<button data-x aria-label="Close">✕</button></h2><button class="sback" id="sBack">← Back to Menu</button><div class="srow"><div><b id="l_sound">Sound Effects</b><span>Stamps, page flips and typewriter clicks.</span></div><button class="sw" role="switch" data-o="sound" aria-labelledby="l_sound"></button></div><div class="srow"><div><b id="l_lowp">Low-Power Mode</b><span>Lighter graphics and fewer background animations.</span></div><button class="sw" role="switch" data-o="lowp" aria-labelledby="l_lowp"></button></div><div class="srow"><div><b id="l_cb">Colorblind Mode</b><span>Darker text and more clearly separated rank colors.</span></div><button class="sw" role="switch" data-o="cb" aria-labelledby="l_cb"></button></div><div class="srow"><div><b id="l_corr">Answer Corrections</b><span>Preview the corrected answer before it counts. Off accepts it right away.</span></div><button class="sw" role="switch" data-o="corr" aria-labelledby="l_corr"></button></div><div class="srow"><div><b id="l_clear">Clear Rejected Guesses</b><span>Empty the answer box after a wrong guess.</span></div><button class="sw" role="switch" data-o="clear" aria-labelledby="l_clear"></button></div><div class="srow"><div><b id="l_link">Share Link</b><span>Add a Magnify link under shared results.</span></div><button class="sw" role="switch" data-o="link" aria-labelledby="l_link"></button></div><div class="sh">Account &amp; Purchases</div><div class="srow"><div><b>My Agency</b><span>Your profile, badges and purchases.</span></div><button class="btn ghost" data-act="agency">Open →</button></div><div class="srow"><div><b>Restore Purchases</b><span>Unlocked on another device?</span></div><button class="btn ghost" data-act="restore">Restore</button></div><div class="srow"><div><b>Reset Stats &amp; Streak</b><span>Start your record over. This can’t be undone.</span></div><button class="btn ghost" id="sReset">Reset</button></div><div class="sfoot"><a href="privacy.html" target="_blank">Privacy</a><a href="terms.html" target="_blank">Terms</a><button id="sFaq">FAQ</button><a href="contact.html" target="_blank">Contact</a>${ADS_ENABLED?'<button id="sAds">Ad Choices</button>':''}</div>`);
+ if(m.querySelector('#sAds'))m.querySelector('#sAds').onclick=()=>{m.remove();consentBanner(true)};
  const get=o=>o==='sound'?soundOn:OPT[o];
  m.querySelectorAll('.sw').forEach(b=>{b.setAttribute('aria-checked',get(b.dataset.o));b.onclick=()=>{const o=b.dataset.o,v=!get(o);b.setAttribute('aria-checked',v);
   if(o==='sound'){soundOn=v;store.set('sound',v);setSoundIcon()}else{OPT[o]=v;store.set('opt',OPT);applyOpt()}beep(v?660:440,.05,'sine',.03)}});
@@ -830,6 +864,7 @@ $('#bDis').onclick=()=>{const streak=store.get('stats',{streak:0}).streak,sel=st
  m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(streak<DIS[i][2]&&!isPro()){toast(`Keep a ${DIS[i][2]}-day streak to unlock`);return}store.set('dis',i);applyDis();m.remove();toast(`${DIS[i][0]} equipped`)})};
 const applyDis=()=>{$('#rim').setAttribute('stroke',DIS[store.get('dis',0)][1])};applyDis();
 {const qr=new URLSearchParams(location.search).get('room');if(qr){history.replaceState(null,'',location.pathname);setTimeout(()=>lineup(qr),400)}}
+adsOff();if(!isPro())consentBanner();
 }
 </script>
 

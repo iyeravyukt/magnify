@@ -1,0 +1,23 @@
+{
+  "name": "magnify",
+  "private": true,
+  "description": "Magnify, the daily detective game. Static site; these scripts are for CI and maintenance only.",
+  "scripts": {
+    "lint:html": "htmlhint \"*.html\"",
+    "lint:js": "eslint .",
+    "lint": "npm run lint:html && npm run lint:js && npm run check:site && node scripts/build-id.js --check",
+    "check:site": "node scripts/site-url.js --check",
+    "set-site": "node scripts/site-url.js",
+    "links": "node tests/links.js",
+    "smoke": "node tests/smoke.js",
+    "test": "npm run lint && npm run links && npm run smoke",
+    "build-id": "node scripts/build-id.js"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "eslint-plugin-html": "^8.2.1",
+    "globals": "^17.15.0",
+    "htmlhint": "^1.9.2",
+    "playwright": "^1.63.0"
+  }
+}
