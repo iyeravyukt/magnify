@@ -112,6 +112,9 @@ html.noads .adslot,html.noads #fad{display:none!important}
 .mast span{font:400 12px "Special Elite","Courier Prime",monospace;color:var(--muted);text-align:right;white-space:nowrap;margin-left:auto}
 .mast span{min-width:0;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
 @media(max-width:420px){.mast b{font-size:21px}.mast span{font-size:11px}}
+@media(max-width:420px){.mast span{flex-shrink:0;overflow:visible;text-overflow:clip}}
+/* phones: right-hand icons in a row so they never sit on top of the MAGNIFY title */
+@media(max-width:600px){.corner.r{flex-direction:row}}
 .mast .x{border:1px solid var(--line);background:none;border-radius:4px;width:36px;height:36px;flex:none}
 .cat{display:flex;justify-content:space-between;align-items:baseline;font:700 14px "Special Elite","Courier Prime",monospace}
 .cat em{font:900 22px "Playfair Display",serif;font-style:normal}
