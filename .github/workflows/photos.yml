@@ -1,0 +1,37 @@
+name: Photo check
+
+# Wikipedia pages change. Once a week, confirm every case photo still resolves.
+on:
+  schedule:
+    - cron: '17 9 * * 1'   # Mondays 09:17 UTC
+  workflow_dispatch:
+  pull_request:
+    paths: ['tests/photos.js', '.github/workflows/photos.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  upcoming:
+    name: Next 60 days of daily cases
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node tests/photos.js --upcoming=60
+
+  all:
+    name: Every Free Play photo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node tests/photos.js
