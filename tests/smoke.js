@@ -49,6 +49,12 @@ async function step(name, fn) {
     const w = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
     if (w[0] > w[1] + 1) problems.push(`${where}: page is ${w[0]}px wide on a ${w[1]}px screen`);
   };
+  // iOS Safari zooms the whole page when a text field under 16px gets focus.
+  const inputsReadable = async (where) => {
+    const small = await page.evaluate(() => [...document.querySelectorAll('input:not([type=range]),select,textarea')]
+      .filter((e) => e.offsetParent !== null && parseFloat(getComputedStyle(e).fontSize) < 16).map((e) => e.id || e.className));
+    if (small.length) problems.push(`${where}: text fields under 16px (iOS will zoom): ${small.join(', ')}`);
+  };
   // Buttons on the desk animate forever, so Playwright never sees them as "stable": click with force.
   const click = (sel) => page.click(sel, { force: true });
   const modalOpen = (title) => page.waitForSelector(`.modal h2:has-text("${title}"), [role=dialog] h2:has-text("${title}")`, { timeout: 5000 });
@@ -68,7 +74,7 @@ async function step(name, fn) {
       await click('#begin');
       for (let c = 0; c < 3; c++) {
         await page.waitForSelector('#guess:not([disabled])', { timeout: 15000 });
-        if (c === 0) { await noOverflow('daily case'); await shot('02-daily-case'); }
+        if (c === 0) { await noOverflow('daily case'); await inputsReadable('daily case'); await shot('02-daily-case'); }
         // Skip until the case is over (6 looks), waiting for each zoom to settle.
         for (let i = 0; i < 6; i++) {
           await click('#skip');
@@ -118,6 +124,7 @@ async function step(name, fn) {
       await click('[data-act="free"]');
       await page.waitForSelector('#fpR', { timeout: 5000 });
       await shot('06-freeplay-picker');
+      await inputsReadable('free play picker');
       await click('#fpR');
       await page.waitForSelector('#guess:not([disabled])', { timeout: 15000 });
       await noOverflow('free play');

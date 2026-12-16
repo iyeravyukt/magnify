@@ -81,6 +81,8 @@ button{font:inherit;cursor:pointer}
 .ic:hover{border-color:var(--brass)}.ic svg{width:22px;height:22px}
 .modal{position:fixed;inset:0;z-index:20;background:rgba(10,6,3,.6);display:grid;place-items:center;padding:16px}
 .sheet:focus{outline:none}
+/* iOS Safari zooms the page when an input under 16px gets focus */
+input,select,textarea{font-size:max(16px,1em)}
 html.noads .adslot,html.noads #fad{display:none!important}
 #consent{position:fixed;z-index:30;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:520px;background:var(--paper);color:var(--ink);border-radius:4px;box-shadow:0 12px 40px rgba(0,0,0,.55);padding:16px;font:400 14px/1.45 Inter,system-ui,sans-serif}
 #consent p{margin:0 0 12px}#consent a{color:var(--ink)}#consent .cb2{display:flex;gap:8px;flex-wrap:wrap}#consent button{flex:1;min-height:44px;padding:10px 14px;border:2px solid var(--ink);border-radius:3px;background:none;color:var(--ink);font:600 14px Inter,system-ui,sans-serif}#consent button.yes{background:var(--ink);color:var(--paper)}
@@ -230,7 +232,7 @@ body.panic #guess{border-color:var(--red)}
 .card h3{margin:0;font:400 20px "Special Elite",monospace}
 .card p{margin:0;font:400 14px Inter;color:var(--muted)}
 .rate{display:flex;gap:6px}.rate button{flex:1;padding:10px 0;border:1px solid var(--line);background:#fff;border-radius:3px;font:400 16px "Special Elite",monospace}.rate button.on{background:var(--ink);color:var(--paper)}
-.sub2{display:grid;grid-template-columns:1fr auto;gap:8px}.sub2 input{font:400 15px Inter;padding:10px;border:1px solid var(--line);border-radius:3px;min-width:0}
+.sub2{display:grid;grid-template-columns:1fr auto;gap:8px}.sub2 input{font:400 16px Inter;padding:10px;border:1px solid var(--line);border-radius:3px;min-width:0}
 .foot{font:400 11px "Special Elite",monospace;color:var(--muted);text-align:center;line-height:1.8}
 .ad2{height:250px;max-width:300px;width:100%;justify-self:center;display:grid;place-items:center}
 @media(max-width:600px){#fad{display:none}}
@@ -283,7 +285,7 @@ body.cb{--muted:#3d3832;--line:#9c958a}body.cb .clues div,body.cb .msg,body.cb #
 .lutime.low{color:var(--red)}
 .mini-lub{margin:6px 0 0;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .mini-lub .lup{padding:3px 6px;font-size:12px;gap:6px}
-.fpq{width:100%;margin:12px 0 8px;padding:10px;border:2px solid var(--ink);border-radius:3px;font:400 15px "Special Elite",monospace;background:#fff;color:var(--ink)}
+.fpq{width:100%;margin:12px 0 8px;padding:10px;border:2px solid var(--ink);border-radius:3px;font:400 16px "Special Elite",monospace;background:#fff;color:var(--ink)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font:600 12px Inter;color:var(--ink)}.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .fpl{display:grid;gap:6px;max-height:46svh;overflow:auto;margin-top:6px}.fpi{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;padding:10px 12px;border:1px solid var(--line);background:#fbf9f4;border-radius:4px;color:var(--ink)}.fpi:hover{border-color:var(--ink)}.fpi b{font:400 15px "Special Elite",monospace}.fpi span{font:400 12px Inter;color:var(--muted);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -320,7 +322,7 @@ body.cb{--muted:#3d3832;--line:#9c958a}body.cb .clues div,body.cb .msg,body.cb #
 {
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem('mag_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mag_'+k,JSON.stringify(v))}catch(e){}}};
-const BUILD='7a8d76659e90',Q0=location.search;const verCheck=()=>{if(BUILD.startsWith('__'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===BUILD||!/^[0-9a-f]{8,}$/.test(v))return;let n=0;try{n=+sessionStorage.getItem('mag_rl')||0;sessionStorage.setItem('mag_rl',n+1)}catch(e){}if(n<3){const u=new URL(location.origin+location.pathname+Q0);u.searchParams.set('v',v);location.replace(u)}}).catch(()=>{})};verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RUN.mode!=='lineup')verCheck()});
+const BUILD='b6a918e94b66',Q0=location.search;const verCheck=()=>{if(BUILD.startsWith('__'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===BUILD||!/^[0-9a-f]{8,}$/.test(v))return;let n=0;try{n=+sessionStorage.getItem('mag_rl')||0;sessionStorage.setItem('mag_rl',n+1)}catch(e){}if(n<3){const u=new URL(location.origin+location.pathname+Q0);u.searchParams.set('v',v);location.replace(u)}}).catch(()=>{})};verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RUN.mode!=='lineup')verCheck()});
 if(/[?&]replay\b/.test(location.search)){['day','cur'].forEach(k=>{try{localStorage.removeItem('mag_'+k)}catch(e){}});history.replaceState(null,'',location.pathname)}
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
 
