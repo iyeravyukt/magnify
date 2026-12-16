@@ -10,14 +10,18 @@
     "set-site": "node scripts/site-url.js",
     "links": "node tests/links.js",
     "smoke": "node tests/smoke.js",
-    "test": "npm run lint && npm run links && npm run smoke",
-    "build-id": "node scripts/build-id.js"
+    "test": "npm run lint && npm run unit && npm run content && npm run links && npm run smoke",
+    "build-id": "node scripts/build-id.js",
+    "unit": "node --test tests/unit/*.test.js",
+    "content": "node tests/content.js",
+    "lineup": "node --test tests/lineup/*.test.js"
   },
   "devDependencies": {
     "eslint": "^9.39.5",
     "eslint-plugin-html": "^8.2.1",
     "globals": "^17.15.0",
     "htmlhint": "^1.9.2",
+    "pg": "^8.23.1",
     "playwright": "^1.63.0"
   }
 }
