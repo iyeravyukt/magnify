@@ -118,6 +118,19 @@ async function step(name, fn) {
       await closeModal();
     });
 
+    await step('Line-Up: room screen opens with a theme picker', async () => {
+      await page.goto(origin + '/');
+      await page.waitForSelector('#begin');
+      await click('[data-act="lineup"]');
+      await modalOpen('Line-Up');
+      const opts = await page.$$eval('#luT option', (o) => o.map((x) => x.textContent));
+      if (opts[0] !== 'Mixed' || opts.length < 5) throw new Error(`theme picker options: ${opts.join(', ')}`);
+      await inputsReadable('Line-Up');
+      await noOverflow('Line-Up');
+      await shot('05b-lineup');
+      await closeModal();
+    });
+
     await step('free play: pick Surprise me and get a case', async () => {
       await page.goto(origin + '/');
       await page.waitForSelector('#begin');

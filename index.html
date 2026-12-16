@@ -82,6 +82,7 @@ button{font:inherit;cursor:pointer}
 .ic:hover{border-color:var(--brass)}.ic svg{width:22px;height:22px}
 .modal{position:fixed;inset:0;z-index:20;background:rgba(10,6,3,.6);display:grid;place-items:center;padding:16px}
 .sheet:focus{outline:none}
+.luth{display:grid;gap:2px;font:600 13px Inter;color:var(--muted)}.luth .fpq{margin:2px 0 8px}
 .linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 /* iOS Safari zooms the page when an input under 16px gets focus */
 input,select,textarea{font-size:max(16px,1em)}
@@ -324,7 +325,7 @@ body.cb{--muted:#3d3832;--line:#9c958a}body.cb .clues div,body.cb .msg,body.cb #
 {
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem('mag_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mag_'+k,JSON.stringify(v))}catch(e){}}};
-const BUILD='bcda7d72e62a',Q0=location.search;const verCheck=()=>{if(BUILD.startsWith('__'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===BUILD||!/^[0-9a-f]{8,}$/.test(v))return;let n=0;try{n=+sessionStorage.getItem('mag_rl')||0;sessionStorage.setItem('mag_rl',n+1)}catch(e){}if(n<3){const u=new URL(location.origin+location.pathname+Q0);u.searchParams.set('v',v);location.replace(u)}}).catch(()=>{})};verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RUN.mode!=='lineup')verCheck()});
+const BUILD='e6b7df6877b0',Q0=location.search;const verCheck=()=>{if(BUILD.startsWith('__'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===BUILD||!/^[0-9a-f]{8,}$/.test(v))return;let n=0;try{n=+sessionStorage.getItem('mag_rl')||0;sessionStorage.setItem('mag_rl',n+1)}catch(e){}if(n<3){const u=new URL(location.origin+location.pathname+Q0);u.searchParams.set('v',v);location.replace(u)}}).catch(()=>{})};verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RUN.mode!=='lineup')verCheck()});
 if(/[?&]replay\b/.test(location.search)){['day','cur'].forEach(k=>{try{localStorage.removeItem('mag_'+k)}catch(e){}});history.replaceState(null,'',location.pathname)}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e});
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
@@ -746,22 +747,29 @@ const agency=()=>{const s=store.get('stats',{played:0,streak:0,best:0,solved:0,s
  <p style="margin:8px 0;font:400 14px Inter">${next?`<b>${next[0]}</b> unlocks at a ${next[2]}-day streak. ${next[2]-s.streak} to go.`:'Every disguise unlocked. Legendary.'}</p>
  ${acctCard()}`);wireAcct(m)};
 const luPid=()=>{let p=store.get('pid','');if(!p){p=Math.random().toString(36).slice(2,10);store.set('pid',p)}return p};
-const luCases=(seed,n)=>{const r=rng(seed);r();r();return Array.from({length:n},(_,i)=>{const sl=DSLOTS[i%3],cat=sl[Math.floor(r()*sl.length)];return photoCase(cat,cat.items[Math.floor(r()*Math.min(8,cat.items.length))],r)})};
+const luCases=(seed,n)=>{const r=rng(seed);r();r();const th=luTheme(seed);
+ if(th){const cats=C365.filter(c=>c.g===GROUPS[th-1]),used=new Set();return Array.from({length:n},()=>{let cat,it;for(let k=0;k<20;k++){cat=cats[Math.floor(r()*cats.length)];it=cat.items[Math.floor(r()*Math.min(8,cat.items.length))];if(!used.has(it.a))break}used.add(it.a);return photoCase(cat,it,r)})}
+ return Array.from({length:n},(_,i)=>{const sl=DSLOTS[i%3],cat=sl[Math.floor(r()*sl.length)];return photoCase(cat,cat.items[Math.floor(r()*Math.min(8,cat.items.length))],r)})};
 const LU={off:0},LU_MS=180000,LU_LEAD=8000,luNow=()=>Date.now()+LU.off;
 const luState=code=>sb('rpc/lu_state',{p_code:code,p_pid:luPid()}).then(r=>{if(r&&r.now)LU.off=r.now-Date.now();return r});
 const luSort=ps=>(ps||[]).slice().sort((x,y)=>x.gone-y.gone);
 const luBoard=(ps,me,n)=>ps.map((p,i)=>`<div class="lup${p.pid===me?' me':''}${p.gone?' out':''}"><span>${p.gone?'✕':i+1}</span><b>${esc(p.name)}</b><span>${p.gone?'left':p.done+'/'+n}</span><b>${p.points}</b></div>`).join('');
-const luSeed=()=>1+Math.floor(Math.random()*2e9);
+/* Room seed. A themed room (host picked one photo group) is encoded as 2e9 + theme*1e7 + random, so no backend change is needed.
+   theme 0 = mixed (the original 3-slot rotation); theme k = GROUPS[k-1]. */
+const LU_THEMED=2e9,luTheme=seed=>seed>LU_THEMED?Math.floor((seed-LU_THEMED)/1e7):0;
+const luSeed=(theme=0)=>theme>0&&theme<=GROUPS.length&&theme<=14?LU_THEMED+theme*1e7+Math.floor(Math.random()*1e7):1+Math.floor(Math.random()*2e9);
 const lineup=pre=>{const code0=typeof pre==='string'?pre.toUpperCase():'';const m=modal(`<h2>Line-Up<button data-x aria-label="Close">✕</button></h2><div class="kick">Same photos for everyone. Most points wins.</div>
  <ol class="howto" style="margin:0 0 12px;padding-left:20px;display:grid;gap:6px;font:400 14px/1.45 Inter"><li>Start a room and send the invite link.</li><li>The host picks 1 to 10 rounds and starts. Everyone gets the same photos.</li><li>Everyone moves to the next round together. Each round has a 3-minute limit.</li><li>Fewer looks, more points. Quit and you’re out; the rest play on.</li></ol>
  <input id="luN" class="fpq" maxlength="16" placeholder="Your detective name" value="${esc(store.get('name',''))}" aria-label="Your name">
+ <label class="luth"><span>Theme for a new room</span><select id="luT" class="fpq" aria-label="Theme for a new room">${['Mixed',...GROUPS].map((g,i)=>`<option value="${i}"${+store.get('lutheme',0)===i?' selected':''}>${esc(g)}</option>`).join('')}</select></label>
  <button class="btn" id="luNew" style="width:100%;padding:14px">Start a room</button>
  <div style="display:flex;gap:8px;margin-top:10px"><input id="luC" class="fpq" style="margin:0;text-transform:uppercase" maxlength="4" placeholder="Code" value="${esc(code0)}" aria-label="Room code"><button class="btn" id="luJ">Join</button></div>
  <p class="note" id="luM" style="margin-top:10px"></p>`);
  const name=()=>{const n=m.querySelector('#luN').value.trim().slice(0,16);if(!n){m.querySelector('#luM').textContent='Add your detective name first.';m.querySelector('#luN').focus();return null}store.set('name',n);return n};
  const fail=()=>{m.querySelector('#luM').textContent='Couldn’t reach the Line-Up desk. Check your connection and try again.'};
+ m.querySelector('#luT').onchange=e=>store.set('lutheme',+e.target.value);
  m.querySelector('#luNew').onclick=async()=>{const n=name();if(!n)return;const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
-  try{ev('lineup_room');await sb('rpc/lu_create',{p_code:code,p_seed:luSeed(),p_pid:luPid()});await sb('rpc/lu_join',{p_code:code,p_pid:luPid(),p_name:n});m.remove();luLobby(code,0)}catch(e){fail()}};
+  try{ev('lineup_room');await sb('rpc/lu_create',{p_code:code,p_seed:luSeed(+m.querySelector('#luT').value),p_pid:luPid()});await sb('rpc/lu_join',{p_code:code,p_pid:luPid(),p_name:n});m.remove();luLobby(code,0)}catch(e){fail()}};
  const join=async()=>{const n=name();if(!n)return;const code=m.querySelector('#luC').value.trim().toUpperCase();if(code.length!==4){m.querySelector('#luM').textContent='Room codes are 4 letters.';return}
   try{const r=await sb('rpc/lu_join',{p_code:code,p_pid:luPid(),p_name:n});if(!r){m.querySelector('#luM').textContent=`No room ${code}. Check the code.`;return}m.remove();luLobby(code,0)}catch(e){fail()}};
  m.querySelector('#luJ').onclick=join;m.querySelector('#luC').onkeydown=e=>{if(e.key==='Enter')join()};
@@ -771,6 +779,7 @@ const luLobby=(code,lastGame)=>{const link=location.origin+location.pathname+'?r
  <div class="sec" style="margin-top:14px"><span>Rounds</span><span id="luRn">…</span></div>
  <div id="luH" hidden><input type="range" id="luR" class="lurange" min="1" max="10" step="1" value="${store.get('lurounds',5)}" aria-label="Number of rounds"></div>
  <p class="note" id="luG1" style="text-align:left;margin:4px 0">The host picks the number of rounds.</p>
+ <div class="sec" style="margin-top:10px"><span>Theme</span><span id="luTh">…</span></div>
  <div class="sec" style="margin-top:10px"><span>Detectives in the room</span><span id="luCnt"></span></div><div id="luP" class="lub"></div>
  <button class="btn" id="luGo" hidden style="width:100%;padding:14px;margin-top:12px">Start the Line-Up</button><p class="note" id="luG2" style="margin-top:12px">Waiting for the host to start…</p>`);
  const q=s=>m.querySelector(s),R=q('#luR');
@@ -778,12 +787,12 @@ const luLobby=(code,lastGame)=>{const link=location.origin+location.pathname+'?r
  let go=false,isHost=false,t=0;const sendR=()=>sb('rpc/lu_rounds',{p_code:code,p_pid:luPid(),p_rounds:+R.value}).catch(()=>{});
  R.oninput=()=>{q('#luRn').textContent=R.value;store.set('lurounds',+R.value);clearTimeout(t);t=setTimeout(sendR,250)};
  const begin=r=>{if(go)return;if(r.round>r.rounds){lastGame=r.game;return}go=true;m.remove();
-  startRun({mode:'lineup',code,game:r.game,rounds:r.rounds,round:r.round,roundAt:r.round_at,cases:luCases(r.seed,r.rounds),label:'Line-Up '+code});
+  startRun({mode:'lineup',code,game:r.game,rounds:r.rounds,round:r.round,roundAt:r.round_at,seed:r.seed,cases:luCases(r.seed,r.rounds),label:'Line-Up '+code});
   if(r.round>1){const k=r.round-1;st.i=k;st.res=RUN.cases.slice(0,k).map(c=>({k:-1,marks:Array(6).fill('skip'),cat:c.cat,a:c.a,art:c.art,img:c.img,dist:c.dist}));toast(`Joined at round ${r.round}`);luSend()}luPoll()};
  q('#luGo').onclick=async()=>{q('#luGo').disabled=true;try{await sb('rpc/lu_start',{p_code:code,p_pid:luPid(),p_rounds:+R.value});tick(true)}catch(e){q('#luGo').disabled=false;toast('Couldn’t start. Try again.')}};
  const tick=async once=>{if(!m.isConnected||go)return;try{const r=await luState(code);if(!r){m.remove();toast('That room has closed');return}
   const h=r.host===luPid();if(h!==isHost){isHost=h;q('#luH').hidden=q('#luGo').hidden=!h;q('#luG1').hidden=q('#luG2').hidden=h;if(h){q('#luRn').textContent=R.value;sendR()}}
-  if(!h)q('#luRn').textContent=r.rounds;const ps=(r.players||[]).filter(p=>!p.gone);q('#luP').innerHTML=ps.map(p=>`<div class="lup${p.pid===luPid()?' me':''}"><b>${esc(p.name)}${p.pid===r.host?' · host':''}</b></div>`).join('');q('#luCnt').textContent=ps.length;
+  if(!h)q('#luRn').textContent=r.rounds;const ps=(r.players||[]).filter(p=>!p.gone);q('#luP').innerHTML=ps.map(p=>`<div class="lup${p.pid===luPid()?' me':''}"><b>${esc(p.name)}${p.pid===r.host?' · host':''}</b></div>`).join('');q('#luCnt').textContent=ps.length;q('#luTh').textContent=luTheme(r.seed)?GROUPS[luTheme(r.seed)-1]:'Mixed';
   if(r.started&&r.game!==lastGame){begin(r);return}}catch(e){}if(!once)setTimeout(tick,2000)};tick()};
 let luT=0;const luPoll=()=>{clearTimeout(luT);if(RUN.mode!=='lineup'||RUN.luOff)return;const code=RUN.code,n=RUN.rounds,game=RUN.game;luState(code).then(r=>{if(RUN.mode!=='lineup'||RUN.code!==code||RUN.game!==game||!r)return;
   const f=$('#lustand');if(r.game!==game){if(f){const w=$('#luwait');if(w)w.textContent='The room is getting ready for another game. Tap Play again to join.'}return}
@@ -796,7 +805,7 @@ let luT=0;const luPoll=()=>{clearTimeout(luT);if(RUN.mode!=='lineup'||RUN.luOff)
  }).catch(()=>{}).then(()=>{if(RUN.mode==='lineup'&&RUN.code===code&&RUN.game===game&&!RUN.luOff)luT=setTimeout(luPoll,$('#lustand')?4000:1000)})};
 const luSend=(n=0)=>{if(RUN.mode!=='lineup')return;const b={p_code:RUN.code,p_pid:luPid(),p_done:st.res.length,p_points:total()};sb('rpc/lu_score',b).then(luPoll,()=>{if(n<4)setTimeout(()=>luSend(n+1),1500*(n+1));else luPoll()})};
 const luLeave=()=>{if(RUN.mode==='lineup'&&!RUN.luOff&&st.res.length<RUN.rounds)sb('rpc/lu_leave',{p_code:RUN.code,p_pid:luPid()}).catch(()=>{})};
-const luAgain=async()=>{const {code,game}=RUN;backToDesk();try{await sb('rpc/lu_again',{p_code:code,p_pid:luPid(),p_seed:luSeed(),p_game:game});await sb('rpc/lu_join',{p_code:code,p_pid:luPid(),p_name:store.get('name','Detective')});luLobby(code,game)}catch(e){toast('Couldn’t reach the Line-Up desk')}};
+const luAgain=async()=>{const {code,game,seed}=RUN;backToDesk();try{await sb('rpc/lu_again',{p_code:code,p_pid:luPid(),p_seed:luSeed(luTheme(seed||0)),p_game:game});await sb('rpc/lu_join',{p_code:code,p_pid:luPid(),p_name:store.get('name','Detective')});luLobby(code,game)}catch(e){toast('Couldn’t reach the Line-Up desk')}};
 addEventListener('pagehide',luLeave);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RUN.mode==='lineup'&&!RUN.luOff)luPoll()});
 const luGate=()=>{const b=$('#next');if(!b)return;b.disabled=true;b.dataset.wait=1;b.hidden=true;b.insertAdjacentHTML('afterend','<div id="lunext" class="lunext" role="status">Waiting for the other detectives…</div>');luPoll()};
 setInterval(()=>{if(RUN.mode!=='lineup'||RUN.luOff||!RUN.roundAt||!$('#game').classList.contains('show'))return;let e=$('#lutime');

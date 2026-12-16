@@ -108,3 +108,18 @@ test('daily case 1 is from the easy list, and the 3 cases come from 3 groups', (
     assert.equal(new Set(cs.map((c) => c.g)).size, 3, `day ${n} groups repeat`);
   }
 });
+
+test('Line-Up themes: seed carries the theme, every player derives the same cases', () => {
+  const L = load(['CATS365', 'C365', 'GROUPS', 'rng', 'shuf', 'GDIST', 'GLIST', 'groupList', 'photoCase', 'DSLOTS', 'LU_THEMED', 'luTheme', 'luSeed', 'luCases']);
+  for (let t = 1; t <= L.GROUPS.length; t++) {
+    const seed = L.luSeed(t);
+    assert.ok(seed <= 2147483647, 'fits the database int column');
+    assert.equal(L.luTheme(seed), t);
+    const cases = L.luCases(seed, 10);
+    assert.ok(cases.every((c) => c.g === L.GROUPS[t - 1]), `theme ${L.GROUPS[t - 1]} leaked another group`);
+    assert.equal(new Set(cases.map((c) => c.a)).size, 10, 'no repeated answer in a themed room');
+    assert.deepEqual(plain(L.luCases(seed, 10).map((c) => c.a)), plain(cases.map((c) => c.a)), 'deterministic');
+  }
+  for (let i = 0; i < 50; i++) assert.equal(L.luTheme(L.luSeed(0)), 0, 'mixed rooms stay mixed');
+  assert.equal(L.luTheme(2000000000), 0, 'largest old-style seed is still mixed');
+});
