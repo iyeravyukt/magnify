@@ -23,33 +23,44 @@ for (const it of items) { if (!byTitle.has(it.t)) byTitle.set(it.t, []); byTitle
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function check(t) {
   const url = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(t.replace(/ /g, '_'));
-  for (let attempt = 0; attempt < 3; attempt++) {
+  let last = '';
+  for (let attempt = 0; attempt < 5; attempt++) {
     try {
-      const r = await fetch(url, { headers: { 'user-agent': UA, accept: 'application/json' } });
-      if (r.status === 429 || r.status >= 500) { await sleep(2000 * (attempt + 1)); continue; }
-      if (!r.ok) return `HTTP ${r.status}`;
+      const r = await fetch(url, { headers: { 'user-agent': UA, 'api-user-agent': UA, accept: 'application/json' } });
+      if (r.status === 429 || r.status >= 500) {
+        last = `HTTP ${r.status}`;
+        await sleep(1000 * (+r.headers.get('retry-after') || 2 ** attempt * 2));
+        continue;
+      }
+      if (r.status === 404) return { bad: 'has no Wikipedia page (404)' };
+      if (!r.ok) return { bad: `HTTP ${r.status}` };
       const j = await r.json();
-      if (j.type === 'disambiguation') return 'is a disambiguation page';
-      if (!j.originalimage && !G.PHOTO_OVR[t]) return 'has no lead image';
-      return null;
-    } catch (e) { await sleep(2000); }
+      if (j.type === 'disambiguation') return { bad: 'is a disambiguation page' };
+      if (!j.originalimage && !G.PHOTO_OVR[t]) return { bad: 'has no lead image' };
+      return {};
+    } catch (e) { last = e.cause ? `${e.message}: ${e.cause.code || e.cause.message}` : e.message; await sleep(2000 * (attempt + 1)); }
   }
-  return 'could not be reached after 3 tries';
+  return { unreachable: last };
 }
 
 (async () => {
   const titles = [...byTitle.keys()];
   const bad = [];
+  const unreachable = [];
   let i = 0;
-  await Promise.all(Array.from({ length: 6 }, async () => {
+  await Promise.all(Array.from({ length: 3 }, async () => {
     while (i < titles.length) {
       const t = titles[i++];
-      const why = await check(t);
-      if (why) bad.push(`${t} ${why} (used in: ${byTitle.get(t).join(', ')})`);
-      await sleep(50);
+      const res = await check(t);
+      if (res.bad) bad.push(`${t} ${res.bad} (used in: ${byTitle.get(t).join(', ')})`);
+      if (res.unreachable) unreachable.push(`${t}: ${res.unreachable}`);
+      await sleep(100);
     }
   }));
   console.log(`Checked ${titles.length} photo titles.`);
-  if (bad.length) { console.error(`${bad.length} problem(s):\n- ${bad.sort().join('\n- ')}`); process.exit(1); }
-  console.log('All photos resolve.');
+  // Network trouble isn't a content problem: report it, and only fail if most requests couldn't get through.
+  if (unreachable.length) console.warn(`${unreachable.length} title(s) couldn't be checked (network/rate limit):\n- ${unreachable.slice(0, 20).join('\n- ')}`);
+  if (unreachable.length > titles.length / 2) { console.error('Most requests failed; Wikipedia may be blocking or down.'); process.exit(1); }
+  if (bad.length) { console.error(`${bad.length} photo problem(s):\n- ${bad.sort().join('\n- ')}`); process.exit(1); }
+  console.log('All checked photos resolve.');
 })();
