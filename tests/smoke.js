@@ -135,6 +135,37 @@ async function step(name, fn) {
       await page.waitForTimeout(500);
     });
 
+    // Streak Saver: a Pro player who missed exactly one day keeps the streak; a free player sees why it reset.
+    for (const pro of [true, false]) {
+      await step(`streak after one missed day (${pro ? 'Pro: saved' : 'free: reset + Pro tip'})`, async () => {
+        await page.goto(origin + '/');
+        await page.evaluate((pro) => {
+          const now = new Date();
+          const caseNo = Math.max(1, Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 11, 6)) / 864e5) + 1);
+          ['day', 'cur', 'sent'].forEach((k) => localStorage.removeItem('mag_' + k));
+          localStorage.setItem('mag_stats', JSON.stringify({ played: 5, streak: 5, best: 5, solved: 10, last: caseNo - 2, sum: 500, top: 200 }));
+          localStorage.setItem('mag_prof', JSON.stringify(pro ? { pro: true, code: 'TEST01' } : null));
+        }, pro);
+        await page.goto(origin + '/');
+        await page.waitForSelector('#begin');
+        await click('#begin');
+        for (let c = 0; c < 3; c++) {
+          await page.waitForSelector('#guess:not([disabled])', { timeout: 15000 });
+          for (let i = 0; i < 6; i++) { await click('#skip'); await page.waitForTimeout(250); }
+          await page.waitForSelector('#next', { timeout: 10000 });
+          await click('#next');
+        }
+        await page.waitForSelector('text=Case Report', { timeout: 15000 });
+        const streak = await page.evaluate(() => JSON.parse(localStorage.getItem('mag_stats')).streak);
+        const note = await page.textContent('#page');
+        if (pro && (streak !== 6 || !note.includes('Streak Saver kept your 6-day streak'))) throw new Error(`Pro streak not saved (streak ${streak})`);
+        if (!pro && (streak !== 1 || !note.includes('your 5-day streak reset'))) throw new Error(`free streak/notice wrong (streak ${streak})`);
+        await page.waitForTimeout(400);
+        if (pro) await shot('08-streak-saver');
+        await page.evaluate(() => localStorage.removeItem('mag_prof'));
+      });
+    }
+
     await step('ads switched on: consent banner shows, choice is remembered', async () => {
       // Serve index.html with ADS_ENABLED flipped to true, to exercise the (normally dormant) consent code.
       await page.route(origin + '/?ads', async (route) => {
@@ -144,7 +175,7 @@ async function step(name, fn) {
       await page.evaluate(() => localStorage.removeItem('mag_consent'));
       await page.goto(origin + '/?ads');
       await page.waitForSelector('#consent', { timeout: 5000 });
-      await shot('08-consent');
+      await shot('09-consent');
       await page.click('#consent button[data-c="basic"]');
       const saved = await page.evaluate(() => localStorage.getItem('mag_consent'));
       if (saved !== '"basic"') throw new Error(`consent not saved (got ${saved})`);
@@ -162,7 +193,7 @@ async function step(name, fn) {
       if (visible) throw new Error('an ad slot or consent banner is visible while ADS_ENABLED is false');
     });
 
-    for (const p of ['privacy.html', 'terms.html', 'contact.html']) {
+    for (const p of ['how-to-play.html', 'privacy.html', 'terms.html', 'contact.html']) {
       if (!fs.existsSync(path.join(ROOT, p))) continue;
       await step(`${p} loads`, async () => {
         const r = await page.goto(`${origin}/${p}`);

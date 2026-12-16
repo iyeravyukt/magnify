@@ -15,7 +15,7 @@ if (!/^https:\/\/[^/]+\/(.*\/)?$/.test(SITE)) {
   process.exit(1);
 }
 const u = new URL(SITE);
-const PAGES = ['index.html', 'privacy.html', 'terms.html', 'contact.html'].filter((p) => fs.existsSync(path.join(ROOT, p)));
+const PAGES = ['index.html', 'how-to-play.html', 'privacy.html', 'terms.html', 'contact.html'].filter((p) => fs.existsSync(path.join(ROOT, p)));
 const pageUrl = (p) => SITE + (p === 'index.html' ? '' : p);
 
 // Replace a tag if present, otherwise insert it right after <title>…</title>.
@@ -34,6 +34,7 @@ for (const p of PAGES) {
     h = upsert(h, /<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${SITE}og.jpg">`);
     if (!/const SITE_URL='[^']*'/.test(h)) throw new Error('index.html is missing the SITE_URL constant');
     h = h.replace(/const SITE_URL='[^']*'/, `const SITE_URL='${SITE}'`);
+    h = h.replace(/("@type": "VideoGame", "name": "Magnify", "url": ")[^"]*"/, `$1${SITE}"`);
   }
   out[p] = h;
 }

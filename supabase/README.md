@@ -12,6 +12,7 @@ Run these once, in this order, in the SQL Editor. Each file is written to be re-
 4. `lineup-update-3.sql`
 5. `protect-and-analytics.sql`
 6. `accounts.sql`
+7. `retention.sql` (new: Day-1 and Day-7 return rates, see `select * from retention;`)
 
 ## Stripe webhook (`functions/stripe-webhook/index.ts`)
 

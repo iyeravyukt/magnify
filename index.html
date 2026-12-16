@@ -19,6 +19,7 @@
 <meta name="twitter:image" content="https://avyuktiyer.com/magnify/og.jpg">
 <meta property="og:url" content="https://avyuktiyer.com/magnify/">
 <link rel="canonical" href="https://avyuktiyer.com/magnify/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Magnify", "url": "https://avyuktiyer.com/magnify/", "description": "A free daily detective game: guess the zoomed-in photo in as few looks as possible.", "genre": ["Puzzle", "Trivia"], "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <link rel="preload" href="fonts/special-elite.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -81,6 +82,7 @@ button{font:inherit;cursor:pointer}
 .ic:hover{border-color:var(--brass)}.ic svg{width:22px;height:22px}
 .modal{position:fixed;inset:0;z-index:20;background:rgba(10,6,3,.6);display:grid;place-items:center;padding:16px}
 .sheet:focus{outline:none}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 /* iOS Safari zooms the page when an input under 16px gets focus */
 input,select,textarea{font-size:max(16px,1em)}
 html.noads .adslot,html.noads #fad{display:none!important}
@@ -322,8 +324,9 @@ body.cb{--muted:#3d3832;--line:#9c958a}body.cb .clues div,body.cb .msg,body.cb #
 {
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem('mag_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mag_'+k,JSON.stringify(v))}catch(e){}}};
-const BUILD='b6a918e94b66',Q0=location.search;const verCheck=()=>{if(BUILD.startsWith('__'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===BUILD||!/^[0-9a-f]{8,}$/.test(v))return;let n=0;try{n=+sessionStorage.getItem('mag_rl')||0;sessionStorage.setItem('mag_rl',n+1)}catch(e){}if(n<3){const u=new URL(location.origin+location.pathname+Q0);u.searchParams.set('v',v);location.replace(u)}}).catch(()=>{})};verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RUN.mode!=='lineup')verCheck()});
+const BUILD='6146d86c102d',Q0=location.search;const verCheck=()=>{if(BUILD.startsWith('__'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!v||v===BUILD||!/^[0-9a-f]{8,}$/.test(v))return;let n=0;try{n=+sessionStorage.getItem('mag_rl')||0;sessionStorage.setItem('mag_rl',n+1)}catch(e){}if(n<3){const u=new URL(location.origin+location.pathname+Q0);u.searchParams.set('v',v);location.replace(u)}}).catch(()=>{})};verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RUN.mode!=='lineup')verCheck()});
 if(/[?&]replay\b/.test(location.search)){['day','cur'].forEach(k=>{try{localStorage.removeItem('mag_'+k)}catch(e){}});history.replaceState(null,'',location.pathname)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e});
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
 
 /* ---------- sound ---------- */
@@ -343,7 +346,13 @@ const consentBanner=force=>{if(!ADS_ENABLED)return;const c=store.get('consent',n
  b.onclick=e=>{const v=e.target.dataset&&e.target.dataset.c;if(!v)return;store.set('consent',v);b.remove();loadAds(v==='all')};document.body.appendChild(b)};
 const SB={u:'https://ymxyhnmlhcduautymvie.supabase.co/rest/v1/',k:'sb_publishable_TSuD2DRetuKh2HQCQ9KPbA_KsHgMeBw'};
 const sb=(path,body)=>fetch(SB.u+path,{method:'POST',headers:{apikey:SB.k,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw r.status;return r.status===204?null:r.json()});
-const ev=e=>sb('events',{ev:e}).catch(()=>{});{const t=new Date().toDateString();if(store.get('evday','')!==t){store.set('evday',t);setTimeout(()=>ev('open'),1500)}}
+/* Return-visit stats without any device ID: each event carries the case number of the player's first visit
+   (shared by everyone who started that day) and today's case number. See supabase/sql/retention.sql. */
+const caseNoNow=Math.max(1,Math.floor((Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-Date.UTC(2026,11,6))/864e5)+1);
+if(store.get('first',null)===null){const st0=store.get('stats',null);store.set('first',(st0&&st0.played>0)||store.get('evday','')?0:caseNoNow)}
+let evCols=true;const evPost=b=>fetch(SB.u+'events',{method:'POST',headers:{apikey:SB.k,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(b)});
+/* until retention.sql is run the new columns don't exist (PostgREST error PGRST204): then send the old event shape */
+const ev=e=>(evCols?evPost({ev:e,cohort:store.get('first',0),cn:caseNoNow}).then(async r=>{if(r.status===400&&/PGRST204/.test(await r.text())){evCols=false;return evPost({ev:e})}}):evPost({ev:e})).catch(()=>{});{const t=new Date().toDateString();if(store.get('evday','')!==t){store.set('evday',t);setTimeout(()=>ev('open'),1500)}}
 const itemKey=c=>c.t||c.art||c.a;
 const itemStats=keys=>sb('rpc/item_stats',{p_items:keys}).then(rows=>{const S={};keys.forEach(k=>S[k]=[0,0,0,0,0,0,0]);(rows||[]).forEach(r=>{if(S[r.item])S[r.item][r.look?r.look-1:6]+=+r.n});return S}).catch(()=>null);
 const applyOpt=()=>{document.body.classList.toggle('lowp',OPT.lowp);document.body.classList.toggle('cb',OPT.cb)};applyOpt();
@@ -610,7 +619,9 @@ const curve=me=>{const W=320,H=110,mu=150,sd=62,X=v=>12+v/300*(W-24),Y=v=>H-22-M
 const evHTML=S=>st.res.map(r=>{const me=r.k<0?6:r.k,d=S&&S[itemKey(r)],n=d?d.reduce((a,b)=>a+b,0):0,mx=d?Math.max(1,...d):1;
  return `<details class="ev"><summary><div class="mini">${artOf(r)}</div><div><b>${esc(r.a)}</b><span>${!S?'Checking the crowd…':n>1?`${fmt(d[me]-1)} other${d[me]===2?'':'s'} ${r.k<0?'missed it too':'also cracked it at look '+(r.k+1)}`:'You’re the first on this case'}</span></div><em style="color:${rc(r.k)}">${r.k<0?'Cold':RANKS[r.k]}<br>+${r.k<0?0:PTS[r.k]}</em></summary>${n>1?`<div class="dist">${d.map((v,j)=>`<div class="${j===me?'me':''}"><span>${j<6?'Look '+(j+1):'Cold'}</span><i><u style="width:${v/mx*100}%"></u></i><span>${Math.round(v/n*100)}%</span></div>`).join('')}</div>`:''}</details>`}).join('');
 const report=()=>{setTimeout(syncUp,1500);document.body.classList.remove('panic');$('#page').className='page narrow';saveDay(3,true);const stats=store.get('stats',{played:0,streak:0,best:0,solved:0,last:null,sum:0,top:0});const T=total();
- if(stats.last!==caseNo){stats.played++;stats.streak=(stats.last===caseNo-1?stats.streak:0)+1;stats.best=Math.max(stats.best,stats.streak);stats.solved+=st.res.filter(r=>r.k>=0).length;stats.sum=(stats.sum||0)+T;stats.top=Math.max(stats.top||0,T);stats.last=caseNo;store.set('stats',stats)}
+ let streakNote='';if(stats.last!==caseNo){stats.played++;
+ /* Pro Streak Saver: one missed day per 7 days is forgiven */const missed1=stats.last===caseNo-2&&stats.streak>0,saved=missed1&&isPro()&&caseNo-(stats.freeze||-99)>=7;if(saved){stats.freeze=caseNo;streakNote='saved'}else if(missed1&&stats.streak>=3&&!isPro())streakNote='lost:'+stats.streak;
+ stats.streak=(stats.last===caseNo-1||saved?stats.streak:0)+1;stats.best=Math.max(stats.best,stats.streak);stats.solved+=st.res.filter(r=>r.k>=0).length;stats.sum=(stats.sum||0)+T;stats.top=Math.max(stats.top||0,T);stats.last=caseNo;store.set('stats',stats)}
  const L=LADDER.find(l=>T>=l[0]&&T<=l[1]);
  const em={ok:'🟩',bad:'🟥',skip:'⬜'};
  const share=`Magnify · Case #${caseNo} 🔍\n`+st.res.map(r=>`${r.marks.filter(Boolean).map(m=>em[m]).join('')}${r.k<0?'🧊':''} ${r.k<0?'Cold Case':RANKS[r.k]}`).join('\n')+`\n${L[2]} · ${T} pts · 🔥${stats.streak}${OPT.link?'\n'+SITE_URL:''}`;
@@ -643,6 +654,13 @@ const report=()=>{setTimeout(syncUp,1500);document.body.classList.remove('panic'
  $('#page').querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>toast(`${b.dataset.soon} is coming soon`));
  $('#idea').onsubmit=e=>{e.preventDefault();if($('#ideaIn').value.trim()){$('#ideaIn').value='';toast('Thanks, detective. Idea filed.')}};
  $('#rate').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('#rate').children].forEach(x=>x.classList.toggle('on',x===b));toast('Thanks for the rating')};
+ /* Add-to-Home-Screen nudge from the 3rd daily on (phones only, until dismissed or installed) */
+ {const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iP(hone|ad|od)/.test(navigator.userAgent)&&!window.MSStream;
+  if(stats.played>=3&&!standalone&&!store.get('a2hs',false)&&(window.__bip||ios)){const c=document.createElement('div');c.className='card a2hs';
+   c.innerHTML=`<h3>Keep Magnify one tap away</h3><p>${window.__bip?'Add it to your Home Screen and tomorrow’s case is right there.':'Tap the Share button in Safari, then <b>Add to Home Screen</b>.'}</p><div style="display:flex;gap:8px">${window.__bip?'<button class="btn" data-a="add">Add to Home Screen</button>':''}<button class="btn ghost" data-a="no">${window.__bip?'Not now':'Got it'}</button></div>`;
+   c.onclick=async e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;if(a==='add'&&window.__bip){window.__bip.prompt();try{await window.__bip.userChoice}catch(x){}window.__bip=null}store.set('a2hs',true);ev('a2hs_'+a);c.remove()};
+   $('#copy').after(c)}}
+ if(streakNote){const sn=document.createElement('p');sn.className='note';sn.style.cssText='margin:6px 0;text-align:center';if(streakNote==='saved')sn.textContent=`🛡️ Streak Saver kept your ${stats.streak}-day streak alive.`;else{sn.innerHTML=`You missed a day, so your ${streakNote.split(':')[1]}-day streak reset. <button type="button" class="linkbtn">Pro’s Streak Saver</button> forgives one missed day a week.`;sn.querySelector('button').onclick=()=>pro()}$('#rbetter').after(sn)}
  $('#copy').onclick=async()=>{ev('share');if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:share});return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(share);toast('Copied. Paste it in your group chat.')}catch(e){toast('Select the text above to copy it')}};
  const cd=()=>{const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const s=Math.floor((m-n)/1000);const e=$('#cd');if(e)e.textContent=`next case in ${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};cd();clearInterval(window._cd);window._cd=setInterval(cd,1000)};
 
@@ -661,7 +679,7 @@ $('#begin').onclick=()=>{const d=todays();
  RUN={mode:'daily',cases:dayCases(caseNo),no:caseNo,label:`No. ${caseNo}`};st=d?{i:d.i,res:d.res}:{i:0,res:[]};const pr=prep(RUN.cases);let slow=setTimeout(()=>toast('Pulling today’s photos…'),3200);
  diveInto(()=>pr.then(()=>{clearTimeout(slow);renderCase();$('#game').classList.add('show');setTimeout(()=>cur.start(),reduce?0:500)}))};
 homeState();
-const howto=()=>modal(`<div class="howto"><h2>How to play<button data-x aria-label="Close">✕</button></h2><div class="kick">Three cases a day. Same for everyone.</div><ol><li>Each case starts as an extreme close-up of a famous thing.</li><li>Type a guess and pick it from the list. Every wrong guess or skip zooms out. Clues appear after looks 2 and 4.</li><li>Solve it in fewer looks for a higher rank, from Mastermind (1 look) to Bystander (6). Keep your streak to unlock disguises.</li></ol><button class="btn" data-x style="margin-top:16px;width:100%;padding:14px">Got it</button></div>`);
+const howto=()=>modal(`<div class="howto"><h2>How to play<button data-x aria-label="Close">✕</button></h2><div class="kick">Three cases a day. Same for everyone.</div><ol><li>Each case starts as an extreme close-up of a famous thing.</li><li>Type a guess and pick it from the list. Every wrong guess or skip zooms out.</li><li>Solve it in fewer looks for a higher rank, from Mastermind (1 look) to Bystander (6). Keep your streak to unlock disguises.</li></ol><button class="btn" data-x style="margin-top:16px;width:100%;padding:14px">Got it</button><p style="text-align:center;margin:10px 0 0;font:400 14px Inter"><a href="how-to-play.html" target="_blank">Scoring, ranks and FAQ</a></p></div>`);
 document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>toast(`${b.dataset.soon} is coming soon`));
 
 /* ---------- other modes: Free Play, Archive, Case Files, My Agency ---------- */
@@ -818,7 +836,7 @@ const wireAcct=m=>{const q=s=>m.querySelector(s);if(!q('#acct'))return;
   if(!PROF||!PROF.code)syncDown().then(()=>{const e=q('#fcode');if(e)e.textContent=PROF.code}).catch(()=>{});load();
   q('#fGo').onclick=async()=>{const c=q('#fAdd').value.trim().toUpperCase();if(!c)return;try{const ok=await db('rpc/add_friend',{method:'POST',body:JSON.stringify({p_code:c})});toast(ok?'Friend added':'No detective with that code');q('#fAdd').value='';load()}catch(x){toast('Couldn’t add friend')}}}};
 const pro=()=>{const m=modal(`<h2>Magnify Pro<button data-x aria-label="Close">✕</button></h2><div class="kick">${isPro()?'You’re Pro. Thank you!':'Support Magnify'}</div>
- <ol class="howto" style="margin:0 0 12px;padding-left:20px;display:grid;gap:6px;font:400 15px/1.45 Inter"><li>No ads, ever.</li><li>Every Case Files pack (12 themed packs).</li><li>Every disguise unlocked right away.</li></ol>
+ <ol class="howto" style="margin:0 0 12px;padding-left:20px;display:grid;gap:6px;font:400 15px/1.45 Inter"><li>No ads, ever.</li><li>Every Case Files pack (12 themed packs).</li><li>Every disguise unlocked right away.</li><li>Streak Saver: miss a day and your streak survives (once a week).</li></ol>
  ${isPro()?'<button class="btn" data-x style="width:100%;padding:14px">Back to the case</button>':!PRO_LINK?'<p class="note">Purchases open soon.</p>':!AU?'<p style="font:400 14px Inter">Sign in first so Pro follows you to every device.</p><button class="btn" id="pSign" style="width:100%;padding:14px">Sign in</button>':`<button class="btn" id="pBuy" style="width:100%;padding:14px">Get Pro · ${PRO_PRICE}</button><button class="btn ghost" id="pRes" style="width:100%;margin-top:8px">Restore purchase</button>`}`);
  const q=s=>m.querySelector(s);if(q('#pSign'))q('#pSign').onclick=()=>{m.remove();agency()};
  if(q('#pBuy'))q('#pBuy').onclick=()=>{ev('pro_click');location.href=PRO_LINK+'?client_reference_id='+encodeURIComponent(AU.uid)+'&prefilled_email='+encodeURIComponent(AU.email||'')};
